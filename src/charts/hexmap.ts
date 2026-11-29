@@ -68,6 +68,9 @@ export function drawHexmap(root: SVGGElement, card: HTMLElement, focusHost: HTML
   let hexGs: SVGGElement[] = [], outsideGs: SVGGElement[] = [], tags: SVGGElement[] = [];
   let threads: { el: SVGPathElement; c: number; y: number }[] = [];
   let notes: SVGGElement;
+  let yLeader: SVGPolylineElement;
+  let yCorner = { x: 0, y: 0 };
+  let tagPos = (_y: number) => ({ x: 0, y: 0 });
 type Sel = { country?: number; year?: number } | null;
 let pinned: Sel = null;
 const same = (a: Sel, b: Sel) => !!a && !!b && a.country === b.country && a.year === b.year;
@@ -91,6 +94,22 @@ function focus(sel: Sel) {
       <ol class="seizures__bars">${list.map((d) => `<li><span>${d.c.name}</span><i style="width:${d.n * 2}px;background:${d.c.thread}"></i><b>${d.n}</b></li>`).join('')}</ol>`;
   }
   card.hidden = false;
+  card.classList.toggle('is-year', sel.year !== undefined);
+  yLeader.setAttribute('points', '');
+  if (sel.year !== undefined) {
+    // right of the tags and lower, never over the threads; a line joins it to its year
+    const m = root.getScreenCTM();
+    if (m) {
+      const p = new DOMPoint(yCorner.x, yCorner.y).matrixTransform(m);
+      if (p.x + card.offsetWidth < window.innerWidth - 8) {
+        const t = tagPos(sel.year);
+        // straight down from the tag; then across to the card if the tag is left of it
+        yLeader.setAttribute('points', t.x >= yCorner.x + 6 ? `${t.x},${t.y} ${t.x},${yCorner.y}` : `${t.x},${t.y} ${t.x},${yCorner.y + 16} ${yCorner.x},${yCorner.y + 16}`);
+        Object.assign(card.style, { left: `${p.x}px`, top: `${p.y}px`, right: 'auto', bottom: 'auto' });
+        return;
+      }
+    }
+  }
   const anchorEl = sel.country !== undefined ? hexGs[sel.country] : tags[sel.year!];
   const a = anchorEl.getBoundingClientRect();
   const avoid = [...hexGs, ...tags].filter((g) => g.classList.contains('is-on')).map((g) => g.getBoundingClientRect());
@@ -112,12 +131,12 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   const tg = svgEl('g', { class: 'seizures__threads' });
   root.append(tg);
   threads = [];
-  const tagX = (y: number) => 1022 + y * 39, tagY = 63;
+  const tagX = (y: number) => 992 + y * 52, tagY = 63; // bigger tags, a little more apart
   range.forEach((c, ci) => {
     c.byYear.forEach((n, y) => {
       if (!n) return;
       const [hx, hy] = c.pos;
-      const x0 = tagX(y), y0 = tagY + 10;
+      const x0 = tagX(y), y0 = tagY + 13;
       const x1 = hx, y1 = hy - 50;
       const d = `M${x0},${y0} C${x0},${y0 + 260} ${x1},${y1 - 240} ${x1},${y1}`;
       const el = svgEl('path', { d, stroke: c.thread, 'stroke-width': Math.max(0.8, n * 0.36), class: 'seizures__thread', pathLength: 1 });
@@ -129,14 +148,23 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   // year tags
   tags = YEARS.map((label, y) => {
     const g = svgEl('g', { class: 'seizures__tag', tabindex: 0, role: 'button', 'aria-label': `${label}: ${yearTotals[y]} seizures` });
-    g.append(svgEl('rect', { x: tagX(y) - 17, y: tagY - 10, width: 34, height: 20 }));
-    const t = svgEl('text', { x: tagX(y), y: tagY + 4, 'text-anchor': 'middle' });
+    g.append(svgEl('rect', { x: tagX(y) - 23, y: tagY - 13, width: 46, height: 26 }));
+    const t = svgEl('text', { x: tagX(y), y: tagY + 5, 'text-anchor': 'middle' });
     t.textContent = label;
     g.append(t);
     root.append(g);
     bind(g, { year: y });
     return g;
   });
+
+  const hint = svgEl('text', { x: tagX(0) - 36, y: tagY + 5, 'text-anchor': 'end', class: 'seizures__hint' });
+  hint.textContent = 'Hover or tap a year or a country for more information →';
+  root.append(hint);
+  // the year card sits right of the tags and lower, joined by a line (as the head's legends)
+  yLeader = svgEl('polyline', { class: 'seizures__yleader', points: '' });
+  root.append(yLeader);
+  yCorner = { x: 1212, y: 372 }; // free space right of the threads, below where they turn
+  tagPos = (y: number) => ({ x: tagX(y), y: tagY + 13 });
 
   // hexagons
   hexGs = range.map((c, ci) => {
@@ -145,7 +173,8 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
     const clip = svgEl('clipPath', { id: `seiz-clip-${ci}` });
     clip.append(svgEl('path', { d: hexPath(49) }));
     inner.append(clip);
-    inner.append(svgEl('path', { d: hexPath(49), class: 'seizures__hex-fill' }));
+    // no seizures in 2020–25: the colour of the countries where the tiger is gone, as in the closing map
+    inner.append(svgEl('path', { d: hexPath(49), class: c.seizures === 0 ? 'seizures__hex-fill is-zero' : 'seizures__hex-fill' }));
     if (c.whole) {
       const h = 98 * (c.whole / 100);
       inner.append(svgEl('rect', { x: -50, y: 49 - h, width: 100, height: h, fill: 'url(#seiz-hatch)', 'clip-path': `url(#seiz-clip-${ci})` }));
@@ -167,18 +196,18 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   });
 
   // how to read
-  const how = svgEl('g', { class: 'seizures__how', transform: 'translate(222 108)' });
+  const how = svgEl('g', { class: 'seizures__how', transform: 'translate(150 100)' });
   how.innerHTML = `<text class="seizures__h">How to read each hexagon</text>
-    <g transform="translate(38 58)"><path d="${hexPath(30)}" fill="#ffdd03" stroke="#e2560c" stroke-width="2"/>
-      <clipPath id="seiz-clip-how"><path d="${hexPath(29)}"/></clipPath>
-      <rect x="-30" y="12" width="60" height="18" fill="url(#seiz-hatch)" clip-path="url(#seiz-clip-how)"/>
-      <circle r="9" class="seizures__wild"/></g>
-    <text x="85" y="22" class="seizures__how-t" fill="#24520f">green circle = wild tigers (2023), area ∝ number</text>
-    <text x="85" y="37" class="seizures__how-t" fill="#24520f">dashed circle = no wild tigers</text>
-    <text x="85" y="52" class="seizures__how-t">hatched fill from the bottom = % of seizures</text>
-    <text x="85" y="67" class="seizures__how-t">with whole animals, 2020–25</text>
-    <text x="85" y="82" class="seizures__how-t">outline = country colour, as in “People jailed”</text>
-    <text x="85" y="97" class="seizures__how-t">thread width = seizures that year</text>`;
+    <g transform="translate(42 76)"><path d="${hexPath(38)}" fill="#ffdd03" stroke="#e2560c" stroke-width="2.5"/>
+      <clipPath id="seiz-clip-how"><path d="${hexPath(37)}"/></clipPath>
+      <rect x="-38" y="14" width="76" height="24" fill="url(#seiz-hatch)" clip-path="url(#seiz-clip-how)"/>
+      <circle r="11" class="seizures__wild"/></g>
+    <text x="100" y="30" class="seizures__how-t" fill="#24520f">green circle = wild tigers (2023), area ∝ number</text>
+    <text x="100" y="50" class="seizures__how-t" fill="#24520f">dashed circle = no wild tigers</text>
+    <text x="100" y="70" class="seizures__how-t">hatched fill from the bottom = % of seizures with whole animals, 2020–25</text>
+    <text x="100" y="90" class="seizures__how-t">outline = country colour, as in “People jailed”</text>
+    <text x="100" y="110" class="seizures__how-t">thread width = seizures that year</text>
+    <g transform="translate(100 124)"><path d="${hexPath(9)}" transform="translate(9 9)" class="seizures__hex-fill is-zero" stroke="#8c8070" stroke-width="1.5"/><text x="26" y="14" class="seizures__how-t">no seizures in 2020–25</text></g>`;
   root.append(how);
 
   // notes

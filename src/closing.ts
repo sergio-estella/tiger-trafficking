@@ -125,13 +125,14 @@ export function createClosing(section: HTMLElement): ClosingApi {
     // burst grows (0–0.6 s) → holds still 1 s while the tiger appears inside it →
     // burst cut, tiger rushes to camera over red (→ 2.3 s) → 0.5 s of red →
     // profile tiger crosses in 1.6 s.
-    const T = { hold: 0.6, tigerIn: 0.7, burstOut: 1.6, f98: 1.85, f99: 2.1, out: 2.2 };
-    const B = { f94: 0.25 };
+    // second round: the burst opens in fewer drawings and much bigger; the tiger comes sooner and bigger
+    const T = { hold: 0.34, tigerIn: 0.34, burstOut: 1.05, f98: 1.25, f99: 1.45, out: 1.55 };
+    const B = { f94: 0.09 };
     // Burst centred on the page: its red core (≈102, 50 in its 181×116 drawing) stays at frame (720, 450)
     const CORE = { x: 102, y: 50 };
     const at = (t: number, sc: number) => ({ t, s: sc, x: 720 - CORE.x * sc, y: 450 - CORE.y * sc });
-    const HOLD_SCALE = 17;   // ~frames 95–96: the star fills most of the screen
-    const POUNCE_SCALE = 36; // ~frame 97: bigger behind the tiger as it pounces
+    const HOLD_SCALE = 34;   // the whole star covers the screen: no map left between its points
+    const POUNCE_SCALE = 60; // bigger still behind the tiger as it pounces
     const burstKeys = [
       at(0, 0.04), at(B.f94, 3), at(T.hold, HOLD_SCALE), at(T.burstOut - 0.001, HOLD_SCALE),
       at(T.burstOut, POUNCE_SCALE), at(T.f99, POUNCE_SCALE),
@@ -139,10 +140,10 @@ export function createClosing(section: HTMLElement): ClosingApi {
     // Tiger: position of the face (artboard 768, 474) in frame px, scale of the 1536×1024 artboard
     const tigerKeys = [
       { t: T.tigerIn, s: 0.04, x: 720, y: 440 },  // born in the burst's red core
-      { t: T.burstOut, s: 0.6, x: 720, y: 440 },  // grows inside the still burst
-      { t: T.f98, s: 2.85, x: 718, y: 560 },      // then pounces at the reader
-      { t: T.f99, s: 7.71, x: 716, y: 800 },
-      { t: T.out, s: 11, x: 716, y: 960 },
+      { t: T.burstOut, s: 1.5, x: 720, y: 470 },  // grows fast inside the still burst
+      { t: T.f98, s: 4.5, x: 718, y: 620 },       // then pounces at the reader, much bigger
+      { t: T.f99, s: 11, x: 716, y: 880 },
+      { t: T.out, s: 16, x: 716, y: 1050 },
     ];
     type Key = { t: number; s: number; x: number; y: number };
     const sample = (keys: Key[], time: number) => {

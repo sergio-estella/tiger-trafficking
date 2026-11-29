@@ -229,13 +229,13 @@ export function buildFaces(): HTMLElement {
     const burst = { t: 0 };
     // 0 → 0.2: the head cracks (yellow seams, pieces a little apart);
     // 0.2 → 1: the camera rushes in — the pieces fill the screen (frame 27) while they drift apart
-    const ZOOM = portrait() ? 11 : 14; // the camera rushes far into the pieces
+    const ZOOM = portrait() ? 22 : 28; // the camera rushes far into the pieces: their colours fill the screen
     const renderBurst = () => {
       const u = held(burst.t);
       const crack = Math.min(1, u / 0.2);
       const v = Math.max(0, (u - 0.2) / 0.8);
       const e = 0.18 * crack + 0.82 * v * v * (3 - 2 * v);
-      const z = 1 + (ZOOM - 1) * Math.pow(v, 1.6);
+      const z = 1 + (ZOOM - 1) * Math.pow(v, 1.15); // faster from the start
       for (const f of flight) {
         f.path.setAttribute('transform', `translate(${f.x * e} ${f.y * e}) rotate(${f.r * e} ${f.cx} ${f.cy})`);
         f.path.style.stroke = u > 0 ? '#ffdd03' : '#111';

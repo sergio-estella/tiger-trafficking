@@ -36,8 +36,9 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .is-red { color: #9e220a; }
 .is-green { color: #24520f; }
 .is-teal { color: #0b5a50; }
-.dash-hero__title { margin: 20px 0 0; display: grid; justify-items: center; line-height: 0.8; font-size: clamp(80px, 26vw, 420px); letter-spacing: -0.01em; color: var(--black); }
-.dash-hero__title > span:last-child { font-size: 0.5em; line-height: 0.95; margin-top: 0.05em; }
+.dash-hero__title { margin: 20px 0 0; display: grid; justify-items: center; font-size: clamp(80px, 26vw, 420px); letter-spacing: -0.055em; color: var(--black); } /* as the story's title */
+.dash-hero__title > span { line-height: 0.74; }
+.dash-hero__title > span:last-child { font-size: 0.43em; margin-top: 0.04em; }
 .dash-hero__tiger { display: grid; }
 .dash-hero__tiger > span { grid-area: 1 / 1; }
 .dash-hero__head { color: transparent; background: center 55% / 62% auto no-repeat; -webkit-background-clip: text; background-clip: text; }

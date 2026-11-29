@@ -276,7 +276,7 @@ html, body { background: var(--pale); }
 /* Intro (frames 1–8) */
 .intro__stage { background: var(--pale); color: var(--black); display: grid; place-items: center; }
 .intro__zoom { display: grid; place-items: center; transform-origin: 50% 47%; will-change: transform, opacity; }
-.intro__title { grid-area: 1 / 1; margin: 0; display: grid; justify-items: center; letter-spacing: -0.02em; }
+.intro__title { grid-area: 1 / 1; margin: 0; display: grid; justify-items: center; letter-spacing: -0.055em; } /* very tight: the letters almost touch */
 .intro__title > span { display: block; line-height: 0.74; } /* tight leading: the two words almost touch, as in frame 3 */
 .intro__trafficking { margin-top: 0.04em; }
 .intro__tiger { font-size: min(33vw, 56vh); }         /* TIGER spans ~83% of the width, as in frame 3 */
@@ -455,7 +455,7 @@ html, body { background: var(--pale); }
 .parts__grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); }
 .parts__tile { position: relative; margin: 0; background: var(--pale); display: grid; place-items: center; overflow: hidden; }
 .parts__tile.is-dark { background: #000; }
-.parts__tile img { width: 56%; height: 50%; object-fit: contain; margin-bottom: 5vh; } /* smaller, so the name below never covers it */
+.parts__tile img { width: min(14vw, 24vh); height: min(14vw, 24vh); object-fit: contain; margin-bottom: 6vh; } /* fixed box: the name below never covers it */
 .parts__tile figcaption { position: absolute; left: 0; right: 0; bottom: 3.5vh; text-align: center; font: 700 13px 'Roboto Mono', ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #111; }
 .parts__tile.is-dark figcaption { color: var(--pale); }
 .parts__wipe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -463,6 +463,7 @@ html, body { background: var(--pale); }
 @media (orientation: portrait) {
   .parts__grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
   .parts__tile figcaption { bottom: 1.2vh; font-size: 11px; }
+  .parts__tile img { width: min(30vw, 15vh); height: min(30vw, 15vh); margin-bottom: 3vh; }
 }
 
 /* ---------------------------------------------------------------- 04 · radar (63–67) */
@@ -545,7 +546,7 @@ html, body { background: var(--pale); }
 .jailed__total { font-weight: 700; color: #0b5a50; }
 .jailed__tip { position: absolute; padding: 6px 10px; background: #111; color: #fff; font: 400 13px var(--body); white-space: nowrap; pointer-events: none; }
 .jailed__tip strong { color: var(--yellow); margin-right: 6px; }
-.jailed__words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: min(44vh, 31vw); line-height: 0.78; text-transform: uppercase; color: #000; transform-origin: 50% 45%; white-space: nowrap; }
+.jailed__words { letter-spacing: -0.05em; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: min(44vh, 31vw); line-height: 0.78; text-transform: uppercase; color: #000; transform-origin: 50% 45%; white-space: nowrap; }
 .jailed__words span { display: block; }
 .jailed__man--silhouette { transform-origin: 50% 22%; }
 .jailed__year { font: 400 11px 'Roboto Mono', ui-monospace, monospace; fill: #111; }
@@ -577,14 +578,18 @@ html, body { background: var(--pale); }
 .seizures__wild--none { fill: none; stroke: #24520f; stroke-width: 1.2; stroke-dasharray: 2.5 2; }
 .seizures__name, .seizures__n { font: 700 10.5px var(--body); fill: #111; }
 .seizures__w { font: 400 10px var(--body); fill: #111; }
-.seizures__tag rect { fill: #ffdd03; stroke: #111; stroke-width: 1; }
-.seizures__tag text { font: 700 10.5px var(--body); fill: #111; }
+.seizures__tag rect { fill: #ffdd03; stroke: #111; stroke-width: 1.2; }
+.seizures__tag text { font: 700 14px var(--body); fill: #111; }
+.seizures__hint { font: italic 400 14px var(--body); fill: #3b321c; }
+.seizures__yleader { fill: none; stroke: #111; stroke-width: 1.2; pointer-events: none; }
+.seizures__card.is-year { width: 210px; }
+.seizures__hex-fill.is-zero { fill: var(--extinct-land); }
 .seizures__tag.is-on rect { fill: #111; }
 .seizures__tag.is-on text { fill: #ffdd03; }
 .has-focus .seizures__tag:not(.is-on) { opacity: 0.4; }
-.seizures__h { font: 700 15px var(--slab); fill: #111; }
-.seizures__how-t { font: 400 10px var(--body); fill: #111; }
-.seizures__how-t--big { font-size: 12px; }
+.seizures__h { font: 700 18px var(--slab); fill: #111; }
+.seizures__how-t { font: 400 14px var(--body); fill: #111; }
+.seizures__how-t--big { font-size: 14px; }
 .seizures__note { font: 700 12px var(--body); }
 .seizures__leader { fill: none; stroke: #9e220a; stroke-width: 1; }
 .seizures__o-n { font: 700 13px var(--body); fill: #fff; }

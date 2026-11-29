@@ -69,7 +69,8 @@ function buildOpener(o: Opener): HTMLElement {
   const body2 = o.body2 ? html('p', 'opener__body opener__body--next', o.body2) : null;
   stage.append(inner);
   if (body2) stage.append(body2);
-  stage.append(html('span', 'opener__number', o.number));
+  const numberEl = html('span', 'opener__number', o.number);
+  stage.append(numberEl);
   section.append(stage);
 
   // --- timeline: hidden → in → (next) → out
@@ -108,6 +109,8 @@ function buildOpener(o: Opener): HTMLElement {
   tl.to(head, { x: toT.x, y: toT.y, duration: D, ease: 'power2.in' }, `${labels[labels.length - 2]}`)
     .to(body, { x: toB.x, y: toB.y, opacity: 0, duration: D, ease: 'power2.in' }, `${labels[labels.length - 2]}+=${D * 0.1}`);
   if (leaving.length) tl.to(leaving, { y: -vh() * 0.6, opacity: 0, duration: D, ease: 'power2.in' }, labels[labels.length - 2]);
+  // the chapter number leaves with the text, so nothing of the opener is left over the next scene
+  tl.to(numberEl, { autoAlpha: 0, duration: D * 0.5, ease: 'steps(3)' }, labels[labels.length - 2]);
   tl.addLabel('out');
 
   registerScene({ section, tl, labels, at, passAt: [at.length - 1] }); // the exit carries on to the next section
@@ -212,7 +215,12 @@ function buildIntro(): HTMLElement {
   // Walking tiger: 390×195 at the bottom (frames 11–12); bigger on phones
   const tigerW = () => (portrait() ? vw() * 0.62 : 390 * k());
   const tigerTop = () => vh() - tigerW() * 0.5 - (portrait() ? vh() * 0.06 : 0);
-  const endX = () => (portrait() ? (vw() - tigerW()) / 2 : fx(678));
+  // it stops right under the "Habitat loss…" paragraph (left 20.8vw, 16em wide at half the display size)
+  const paraCentre = () => {
+    const ds = Math.min(120, Math.max(36, Math.min(vw() * 0.057, vh() * 0.091)));
+    return vw() * 0.208 + (16 * ds * 0.5) / 2;
+  };
+  const endX = () => (portrait() ? (vw() - tigerW()) / 2 : paraCentre() - tigerW() / 2);
 
   const D = reduced ? 0.01 : 1;
   // One drawing every 1/12 s (comic, on twos) and the tiger moves exactly the 35 units its
@@ -274,8 +282,11 @@ function buildIntro(): HTMLElement {
     .call(renderSplash, [], 'walk+=0.02')
     .set(splash, { autoAlpha: 1 }, 'walk+=0.02')
     .fromTo(splash, { scale: 0.2 }, { scale: 1, duration: 0.17 * D, ease: 'steps(2)' }, 'walk+=0.02')
-    .set(rig, { autoAlpha: 0 }, 'walk+=0.02')
-    .set(shot, { autoAlpha: 1 }, 'walk+=0.02')
+    // hit: it jolts back for two drawings, then falls on its side
+    .fromTo(rig, { x: 0, rotation: 0 }, { x: -10, rotation: -4, duration: 0.17 * D, ease: 'steps(2)', transformOrigin: '50% 100%' }, 'walk+=0.02')
+    .set(rig, { autoAlpha: 0 }, `walk+=${0.2 * D}`)
+    .set(shot, { autoAlpha: 1 }, `walk+=${0.2 * D}`)
+    .fromTo(shot, { y: -tigerW() * 0.12, rotation: 6 }, { y: 0, rotation: 0, duration: 0.25 * D, ease: 'steps(3)', transformOrigin: '50% 100%' }, `walk+=${0.2 * D}`)
     .to(second, { autoAlpha: 0.25, duration: 0.5 * D }, `walk+=${0.3 * D}`)
     // it stays at its first size a moment, then zooms in until the ink covers the whole screen
     .fromTo(grow, { p: 0 }, { p: 1, duration: 0.55 * D, ease: 'power2.in', onUpdate: renderSplash }, `walk+=${0.75 * D}`)
