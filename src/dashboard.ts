@@ -592,6 +592,23 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
   createMap(body.querySelector<HTMLElement>('.map')!);
 }
 
+// ------------------------------------------------------------------ blocks: a title and a short text before each group of widgets
+// (the story's chapters, rewritten for a page you browse rather than scroll through)
+const BLOCKS: [string, string, string, string][] = [
+  ['seized', '02.', 'Sold in pieces', 'Some tigers are found alive, others dead. In many seizures, what authorities find is a skin, bones, claws or teeth. First, which parts were seized between 2000 and June 2025; then how that mix looked year by year.'],
+  ['clock', '03.', 'How many tigers?', `In 2016, authorities recorded <strong>135 seizures involving 320 tigers</strong>; a year later, <strong>120 seizures involving 126 tigers</strong>. The clock puts every yearly figure on one circle; the charts below it follow seizures, tigers seized and whole animals year by year, inside and outside tiger range countries.`],
+  ['trafficked', '04.', 'What is trafficked', 'Skins and bones tell one part of the story; claws and teeth tell another. The mix of parts found in seizures changes from period to period: the trophy loses weight, and the tiger is increasingly sold in pieces.'],
+  ['jailed', '05.', 'People jailed', 'How many people were jailed for tiger trafficking, and where? The available records cover 2000 – 2021 and show how those numbers vary by year and country.'],
+  ['where', '06.', 'Seizures recorded', 'Between January 2020 and June 2025, authorities recorded seizures both within and beyond tiger range countries. Each thread joins a year to a country: follow a year, or a country, to see where the seizures happened.'],
+  ['map', '07.', 'Tigers extinct', `Wild tigers once lived in <strong>Cambodia, Laos and Viet Nam</strong>. They have disappeared from all three. Elsewhere in Asia, they survive in parts of their former range.`],
+];
+for (const [id, num, title, body] of BLOCKS) {
+  const target = document.getElementById(id);
+  if (!target) continue;
+  const b = html('section', 'dash-block', `<span class="dash-block__num">${num}</span><h2 class="dash-block__title display">${title}</h2><p class="dash-block__text">${body}</p>`);
+  target.before(b);
+}
+
 // ------------------------------------------------------------------ footer
 root.append(html('footer', 'dash-foot', 'Data: TRAFFIC, <em>Skin and Bones</em> (2022, 2025); Global Tiger Forum (2023). <a href="./about.html">About the data</a>'));
 
@@ -611,5 +628,5 @@ window.addEventListener('resize', () => { clearTimeout(t); t = window.setTimeout
 const io = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
 }, { rootMargin: '0px 0px -12% 0px' });
-document.querySelectorAll('.dash-sec, .dash-hero').forEach((s) => io.observe(s));
+document.querySelectorAll('.dash-sec, .dash-hero, .dash-block').forEach((s) => io.observe(s));
 void Object.keys;
