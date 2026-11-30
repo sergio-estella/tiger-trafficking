@@ -9,9 +9,10 @@
  *  jailed → words  the chart fades out (72–73); PEOPLE JAILED in black comes in
  *                    huge, the man behind bars showing through faintly, then fully;
  *                    the letters settle on his face and turn red (74–76); HOLD · READ
- *  words → out       on its own: the words split left and right (77), cut to his
- *                    silhouette on black (78), the camera rushes into it until the
- *                    page is all pale (79); chapter 05 follows (80)
+ *  words → cell      the words split left and right (77), cut to his silhouette
+ *                    on black, the words half off-screen (78); HOLD
+ *  cell → out        on its own: the words leave, the camera rushes into him until
+ *                    the page is all pale (79); chapter 05 follows (80)
  */
 import { gsap } from 'gsap';
 import { registerScene } from '../engine';
@@ -33,7 +34,7 @@ export function buildJailed(): HTMLElement {
   const section = document.createElement('section');
   section.className = 'scene jailed';
   section.dataset.frames = '68–78';
-  section.style.height = '470vh';
+  section.style.height = '560vh';
   section.setAttribute('aria-label', 'Trophy versus amulet, and people jailed for tiger trafficking');
   section.innerHTML = `
     <div class="scene__stage jailed__stage">
@@ -258,18 +259,21 @@ export function buildJailed(): HTMLElement {
       // 76: the letters turn red over his face; HOLD
       .set(words, { color: '#ff0000' }, `jailed+=${1.4 * D}`)
       .addLabel('words')
-      // 77: the words split, PEOPLE to the left and JAILED to the right
-      .fromTo(wPeople, { x: 0 }, { x: () => -vw() * 0.9, duration: 0.6 * D, ease: 'power2.in' }, 'words+=0.01')
-      .fromTo(wJailed, { x: 0 }, { x: () => vw() * 0.9, duration: 0.6 * D, ease: 'power2.in' }, 'words+=0.01')
-      // 78: cut to his silhouette in the page colour on black
+      // 77: the words split, PEOPLE to the left and JAILED to the right…
+      .fromTo(wPeople, { x: 0 }, { x: () => -vw() * 0.7, duration: 0.35 * D, ease: 'power2.in' }, 'words+=0.01')
+      .fromTo(wJailed, { x: 0 }, { x: () => vw() * 0.64, duration: 0.35 * D, ease: 'power2.in' }, 'words+=0.01')
+      // 78: …and cut to his silhouette in the page colour on black, the words half off-screen; HOLD
       .set(stage, { backgroundColor: '#000' }, `words+=${0.3 * D}`)
       .set(silhouette, { autoAlpha: 1 }, `words+=${0.3 * D}`)
       .set(black, { autoAlpha: 0 }, `words+=${0.3 * D}`)
-      // 79: the camera rushes into it until the page is all pale; chapter 05 follows
-      .fromTo(rush, { z: 1 }, { z: 14, duration: 0.7 * D, ease: 'power3.in', onUpdate: renderRush, immediateRender: false }, `words+=${0.55 * D}`)
-      .set(words, { autoAlpha: 0 }, `words+=${0.65 * D}`)
-      .set(stage, { backgroundColor: 'var(--pale)' }, `words+=${1.25 * D}`)
-      .set(silhouette, { autoAlpha: 0 }, `words+=${1.25 * D}`)
+      .addLabel('cell', `words+=${0.4 * D}`)
+      // 79: the words leave and the camera rushes into him until the page is all pale; chapter 05 follows
+      .to(wPeople, { x: () => -vw() * 0.95, duration: 0.3 * D, ease: 'power2.in' }, 'cell+=0.01')
+      .to(wJailed, { x: () => vw() * 0.95, duration: 0.3 * D, ease: 'power2.in' }, 'cell+=0.01')
+      .fromTo(rush, { z: 1 }, { z: 14, duration: 0.7 * D, ease: 'power3.in', onUpdate: renderRush, immediateRender: false }, 'cell+=0.05')
+      .set(words, { autoAlpha: 0 }, `cell+=${0.35 * D}`)
+      .set(stage, { backgroundColor: 'var(--pale)' }, `cell+=${0.75 * D}`)
+      .set(silhouette, { autoAlpha: 0 }, `cell+=${0.75 * D}`)
       .addLabel('out');
     renderFly();
     renderWords();
@@ -282,7 +286,7 @@ export function buildJailed(): HTMLElement {
 
   registerScene({
     section, get tl() { return tl; },
-    labels: ['hidden', 'trophy', 'jailed', 'words', 'out'], at: [-0.35, 0.9, 1.8, 2.7], cutBackFrom: 3, passAt: [3],
+    labels: ['hidden', 'trophy', 'jailed', 'words', 'cell', 'out'], at: [-0.35, 0.9, 1.8, 2.7, 3.6], cutBackFrom: 3, passAt: [4],
     onStep: (i) => { explorable = i === 2; stage.classList.toggle('is-explorable', explorable); if (!explorable) showTip(null); },
   } as Parameters<typeof registerScene>[0]);
   return section;

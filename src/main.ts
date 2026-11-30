@@ -10,6 +10,7 @@ import { buildStory } from './story';
 import { startStepper } from './stepper';
 import { getStops, isBusy } from './engine';
 import { createClosing } from './closing';
+import { wireMenu } from './menu';
 
 const closingSection = document.querySelector<HTMLElement>('#closing')!;
 // Intro, chapter openers and chart placeholders go before the closing (it measures its offset)
@@ -24,14 +25,7 @@ startStepper();
 requestAnimationFrame(() => map.center());
 
 // Menu (frame MENU): opens over everything; chapter links close it and jump
-const menu = document.querySelector<HTMLElement>('#menu')!;
-const menuBtn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
-const openMenu = () => { menu.hidden = false; menu.querySelector<HTMLElement>('a')?.focus(); document.body.style.overflow = 'hidden'; };
-const closeMenu = () => { menu.hidden = true; document.body.style.overflow = ''; menuBtn.focus(); };
-menuBtn.addEventListener('click', openMenu);
-menu.querySelector('.menu-close')!.addEventListener('click', closeMenu);
-menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
-menu.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', closeMenu));
+wireMenu();
 
 // ?debug exposes the step model to automated checks
 if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __busy: isBusy, __stops: () => getStops().map((s) => s.y) });

@@ -16,6 +16,7 @@ a:hover { text-decoration-thickness: 3px; }
 .display { font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: -0.01em; }
 
 .about-top, .about-foot { display: flex; justify-content: space-between; align-items: center; padding: 22px 6vw; }
+.about-top { padding-right: 160px; } /* room for the menu button */
 .about-brand { font-size: 20px; }
 .about-back { font: 700 15px var(--body); text-decoration: none; }
 .about-back:hover { text-decoration: underline; }

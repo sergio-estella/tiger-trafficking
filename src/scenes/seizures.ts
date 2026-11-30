@@ -77,12 +77,14 @@ export function buildSeizures(): HTMLElement {
   // As drawn in 87–91: long angular drops (a needle tail on top, a faceted bulb below)
   // fall through the page, few at first and then more and more, while the red rises
   // from the bottom with a jagged edge; drops that reach it sink in and leave spikes.
-  type Drop = { el: SVGPathElement; x: number; w: number; len: number; t0: number; v: number };
+  // The first drops are big and slow (one, then another); later ones come smaller, faster, more often.
+  type Drop = { el: SVGPathElement; x: number; w: number; len: number; t0: number; v: number; g: number; drip: number };
   let drops: Drop[] = [];
   let flood: SVGPathElement;
-  const N = 46;
-  const T_RAIN = 1.7;   // the last drop starts falling here
-  const T_FLOOD = [0.55, 2.35] as const;
+  const N = 26;
+  const T_RAIN = 2.7;   // the last drop starts falling here
+  const T_FLOOD = [1.3, 3.4] as const;
+  const T_END = 3.5;
   const dropD = (w: number, L: number) => {
     const h = w / 2;
     return `M0,0 L${h * 0.22},${L * 0.45} L${h * 0.62},${L * 0.72} L${h},${L * 0.86} L${h * 0.55},${L} L${-h * 0.55},${L} L${-h},${L * 0.86} L${-h * 0.62},${L * 0.72} L${-h * 0.22},${L * 0.45}Z`;
@@ -96,15 +98,18 @@ export function buildSeizures(): HTMLElement {
     blood.setAttribute('viewBox', `0 0 ${W} ${H}`);
     drops = [];
     for (let i = 0; i < N; i++) {
-      const w = (38 + rnd(i, 1) * 34) * u;
-      const len = w * (4.5 + rnd(i, 2) * 4);
+      const k = i / (N - 1);                              // 0 = first drop … 1 = last
+      const w = (150 - 105 * Math.sqrt(k) + rnd(i, 1) * 30) * u;
+      const len = w * (3.6 + rnd(i, 2) * 2.5);
       const el = svgEl('path', { d: dropD(w, len), class: 'seizures__drop' });
       blood.append(el);
       drops.push({
         el, w, len,
-        x: W * (0.03 + 0.94 * rnd(i, 3)),
-        t0: T_RAIN * Math.pow(i / N, 0.6),          // far apart first, then faster and faster
-        v: H * (0.9 + rnd(i, 4) * 0.8),              // px / s when it lets go
+        x: i === 0 ? W * 0.5 : W * (0.05 + 0.9 * rnd(i, 3)),
+        t0: T_RAIN * Math.pow(i / N, 0.45),         // far apart first, then closer and closer
+        v: H * (0.12 + 0.9 * k + rnd(i, 4) * 0.3),  // px / s when it lets go: slow at first
+        g: H * (0.35 + 2.0 * k),                    // and it gathers speed slowly too
+        drip: 0.4 - 0.28 * k,                       // the big ones hang on the edge a while
       });
     }
     flood = svgEl('path', { class: 'seizures__drop' });
@@ -124,9 +129,9 @@ export function buildSeizures(): HTMLElement {
       const a = t - d.t0;
       if (a < 0) { d.el.style.visibility = 'hidden'; continue; }
       // it swells at the top edge for a moment (the drip), then lets go and falls faster and faster
-      const swell = Math.min(1, a / 0.12);
-      const fall = Math.max(0, a - 0.12);
-      const y = -d.len + d.len * 0.35 * swell + d.v * fall + 0.5 * 2.2 * H * fall * fall;
+      const swell = Math.min(1, a / d.drip);
+      const fall = Math.max(0, a - d.drip);
+      const y = -d.len + d.len * 0.45 * swell + d.v * fall + 0.5 * d.g * fall * fall;
       d.el.style.visibility = y > H ? 'hidden' : 'visible';
       d.el.setAttribute('transform', `translate(${d.x.toFixed(1)} ${y.toFixed(1)})`);
     }
@@ -156,7 +161,7 @@ export function buildSeizures(): HTMLElement {
       .addLabel('in')
       // 87 → 91: blood
       .call(() => hex.reset(), [], 'in+=0.01')
-      .fromTo(bl, { t: 0 }, { t: 2.45, duration: 2.45 * D, ease: 'none', onUpdate: renderBlood, immediateRender: false }, 'in+=0.01')
+      .fromTo(bl, { t: 0 }, { t: T_END, duration: T_END * D, ease: 'none', onUpdate: renderBlood, immediateRender: false }, 'in+=0.01')
       .addLabel('out');
     renderBlood();
     tl.progress(progress);

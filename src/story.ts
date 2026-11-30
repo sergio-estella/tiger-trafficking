@@ -180,9 +180,9 @@ function buildIntro(): HTMLElement {
         <div class="opener__inner ch01__first">
           <h2 class="opener__title display" id="ch01-title">100,000 ~ 5,600</h2>
           <p class="opener__subtitle">Wild tigers a century ago</p>
-          <p class="opener__body">A century ago, an estimated 100,000 tigers lived in the wild. In 2023, the estimate was about 5,600.</p>
+          <p class="opener__body">A century ago, an estimated <strong>100,000 tigers</strong> lived in the wild. In 2023, the estimate was about <strong>5,600</strong>.</p>
         </div>
-        <p class="opener__body opener__body--next ch01__second">Habitat loss and poaching have driven the decline. Seizure records reveal what happens to some of the tigers caught up in the illegal trade.</p>
+        <p class="opener__body opener__body--next ch01__second"><strong>Habitat loss and poaching</strong> have driven the decline. <strong>Seizure records</strong> reveal what happens to some of the tigers caught up in the illegal trade.</p>
         <div class="walker" aria-hidden="true">
           <div class="walker__rig">${walkRig()}</div>
           <img class="walker__shot" src="${shotUrl}" alt="" />
@@ -261,12 +261,12 @@ function buildIntro(): HTMLElement {
     .addLabel('in')
     .to(hint, { y: 67, opacity: 0, duration: 0.15 }, 'in')
     // 4 → 8: a small pull back (anticipation), then a fast zoom into the face
-    .to(zoom, { scale: reduced ? 1 : 0.9, duration: 0.22 * D, ease: 'power2.out' }, 'in')
-    // slow at first, then faster and faster (ease-in), much deeper
-    .to(zoom, { scale: reduced ? 1 : 30, duration: 1.0 * D, ease: 'expo.in' }, `in+=${0.22 * D}`)
-    .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.3 * D, ease: 'power2.in' }, `in+=${0.95 * D}`)
+    .to(zoom, { scale: reduced ? 1 : 0.93, duration: 0.12 * D, ease: 'power2.out' }, 'in')
+    // it leaves fast: already quick from the first frames, deep into the face
+    .to(zoom, { scale: reduced ? 1 : 30, duration: 0.5 * D, ease: 'power1.in' }, `in+=${0.12 * D}`)
+    .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.2 * D, ease: 'power2.in' }, `in+=${0.45 * D}`)
     // 9 → 10: number, then text, then the menu button; waits on "…the estimate was about 5,600."
-    .to(number, { autoAlpha: 1, duration: 0.3 }, `in+=${1.3 * D}`)
+    .to(number, { autoAlpha: 1, duration: 0.3 }, `in+=${0.8 * D}`)
     .fromTo(first, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, '>-0.05')
     .to(menuBtn ?? {}, { autoAlpha: 1, duration: 0.4 }, '>')
     .addLabel('ch01')
@@ -286,7 +286,8 @@ function buildIntro(): HTMLElement {
     .fromTo(rig, { x: 0, rotation: 0 }, { x: -10, rotation: -4, duration: 0.17 * D, ease: 'steps(2)', transformOrigin: '50% 100%' }, 'walk+=0.02')
     .set(rig, { autoAlpha: 0 }, `walk+=${0.2 * D}`)
     .set(shot, { autoAlpha: 1 }, `walk+=${0.2 * D}`)
-    .fromTo(shot, { y: -tigerW() * 0.12, rotation: 6 }, { y: 0, rotation: 0, duration: 0.25 * D, ease: 'steps(3)', transformOrigin: '50% 100%' }, `walk+=${0.2 * D}`)
+    // scaleX -1 here too: a GSAP transform replaces the CSS mirror, and it must keep facing the way it walked
+    .fromTo(shot, { y: -tigerW() * 0.12, rotation: -6, scaleX: -1 }, { y: 0, rotation: 0, scaleX: -1, duration: 0.25 * D, ease: 'steps(3)', transformOrigin: '50% 100%' }, `walk+=${0.2 * D}`)
     .to(second, { autoAlpha: 0.25, duration: 0.5 * D }, `walk+=${0.3 * D}`)
     // it stays at its first size a moment, then zooms in until the ink covers the whole screen
     .fromTo(grow, { p: 0 }, { p: 1, duration: 0.55 * D, ease: 'power2.in', onUpdate: renderSplash }, `walk+=${0.75 * D}`)

@@ -6,7 +6,7 @@
  *  seizures → tigers   the same bars become tigers seized per year (43)
  *  tigers → whole      the bars scatter and land as the share of seizures with
  *                      whole animals, dead + live (44 → 46)
- *  whole → out         they scatter and the page carries on (47 → 49)
+ *  whole → out         zoom into the bars until they leave the screen; the page carries on (47 → 49)
  *
  * Each state holds; hover / tap a year to read its values.
  */
@@ -316,11 +316,11 @@ export function buildYears(): HTMLElement {
         .set(layers.whole, { opacity: 1 }, at);
     });
     tl.addLabel('whole')
-      // 47 → 49: it blows apart — fast, and the camera rushes into the pieces (like the head)
+      // 47 → 49: the camera rushes into the chart, faster and faster, until the bars have left the screen
       .call(() => showTip(null), [], 'whole+=0.01')
-      .fromTo(fly, { p: 0, k: 0.8, z: 3.6 }, { p: 1, duration: 0.8 * D, ease: 'power2.out', onUpdate: renderFly, immediateRender: false }, 'whole+=0.01')
+      .fromTo(fly, { p: 0, k: 0.35, z: 16 }, { p: 1, duration: 0.75 * D, ease: 'power3.in', onUpdate: renderFly, immediateRender: false }, 'whole+=0.01')
       .to([layers.whole, axisX, events, head], { opacity: 0, duration: 0.2 * D }, 'whole+=0.01')
-      .to([...bs, ...ts], { opacity: 0, duration: 0.25 * D, ease: 'power2.in' }, `whole+=${0.6 * D}`)
+      .set([...bs, ...ts], { opacity: 0 }, `whole+=${0.77 * D}`)
       .addLabel('out');
     tl.progress(progress);
   }

@@ -4,11 +4,6 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-page a { color: inherit; }
 
 /* ------------------------------------------------------------ top bar (story / dashboard switch) */
-.dash-top { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 3vw; background: var(--pale); border-bottom: 1px solid rgba(17, 17, 17, 0.15); }
-.dash-switch { display: inline-flex; border: 2px solid var(--black); border-radius: 999px; overflow: hidden; font: 900 14px var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.02em; }
-.dash-switch a { padding: 6px 16px; text-decoration: none; }
-.dash-switch a[aria-current] { background: var(--black); color: var(--pale); }
-.dash-top__about { font: 700 14px var(--body); }
 
 /* ------------------------------------------------------------ page */
 .dash { max-width: 1624px; margin: 0 auto; overflow: hidden; }
@@ -18,7 +13,7 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-sec__title { margin: 0; font: 400 clamp(26px, 2.6vw, 42px) / 1 var(--card-title); text-transform: uppercase; color: var(--black); }
 
 /* block intro: chapter number, title and a short text, then its widgets */
-.dash-block { position: relative; margin: 90px 10.5% 0; padding: 34px 0 6px; border-top: 3px solid var(--black); display: grid; grid-template-columns: auto 1fr; column-gap: 28px; align-items: end; }
+.dash-block { position: relative; margin: 90px 10.5% 0; padding: 34px 0 6px; display: grid; grid-template-columns: auto 1fr; column-gap: 28px; align-items: end; }
 .dash-block__num { grid-row: span 2; align-self: start; font: 300 clamp(44px, 5vw, 84px)/0.9 var(--display); }
 .dash-block__title { margin: 0; font-size: var(--display-size); line-height: 0.95; letter-spacing: -0.03em; }
 .dash-block__text { max-width: 34em; margin: 12px 0 0; font: 400 calc(var(--display-size) * 0.36)/1.35 var(--display); }
@@ -39,19 +34,21 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 /* ------------------------------------------------------------ hero */
 .dash-hero { padding: 48px 3vw 8px; text-align: center; }
 .dash-hero__lines { max-width: 34em; margin: 0 auto; display: grid; gap: 0.2em; font: 400 calc(var(--display-size) * 0.42)/1.25 var(--display); } /* as the story's chapter texts */
-.dash-hero__lines b { font-weight: 700; }
+.dash-hero__lines b, .dash-hero__lines strong, .dash-block__text strong { font-weight: 700; } /* bold runs, as in the story */
 .is-red { color: #9e220a; }
 .is-green { color: #24520f; }
 .is-teal { color: #0b5a50; }
-.dash-hero__title { margin: 20px 0 0; display: grid; justify-items: center; font-size: clamp(80px, 26vw, 420px); letter-spacing: -0.055em; color: var(--black); } /* as the story's title */
+.dash-hero__title span { letter-spacing: -0.075em; } /* per word, as the story's title */
+.dash-hero__title > span { padding-right: 0.075em; } /* the last letter overhangs its box */
+.dash-hero__title { margin: 20px 0 0; display: grid; justify-items: center; font-size: clamp(80px, 26vw, 420px); color: var(--black); } /* as the story's title */
 .dash-hero__title > span { line-height: 0.74; }
 .dash-hero__title > span:last-child { font-size: 0.43em; margin-top: 0.04em; }
 .dash-hero__tiger { display: grid; }
 .dash-hero__tiger > span { grid-area: 1 / 1; }
 .dash-hero__head { color: transparent; background: center 55% / 62% auto no-repeat; -webkit-background-clip: text; background-clip: text; }
 .dash-hero__data { margin: 18px 0 0; font: 400 14px var(--body); text-transform: uppercase; }
-.dash-hero__kicker { margin: 26px 0 0; font-size: clamp(28px, 2.6vw, 40px); }
-.dash-hero__figs { margin: 14px 0 0; font: 700 14px var(--body); text-transform: uppercase; }
+.dash-block .dash-hero__figs, .dash-block .dash-hero__key { grid-column: 2; }
+.dash-hero__figs { margin: 22px 0 0; font: 700 14px var(--body); text-transform: uppercase; }
 .dash-hero__figs b { font-size: 1.6em; }
 .dash-hero__key { margin: 6px 0 0; font: 700 12px var(--body); text-transform: uppercase; color: var(--note); }
 
@@ -117,7 +114,8 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-sec .face-cell.is-dim { opacity: 0.3; }
 
 /* ------------------------------------------------------------ clock */
-.dash-clock { display: grid; place-items: center; }
+.dash-clock { position: relative; display: grid; place-items: center; }
+.dash-clock .dash-clock__note { position: absolute; margin: 0; max-width: 300px; }
 .dash-clock__name { font: 700 24px var(--slab); fill: #111; }
 .dash-clock__name.is-small { font-size: 12px; }
 .dash-clock__legend { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 6px 36px; margin: 8px 6% 0; padding: 0; list-style: none; font: 400 13px/1.3 var(--body); }
@@ -155,24 +153,25 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-sec.is-narrow .seizures__how, .dash-sec.is-narrow .seizures__outside, .dash-sec.is-narrow .seizures__foot, .dash-sec.is-narrow .seizures__notes { display: none; }
 
 /* ------------------------------------------------------------ map */
-.dash-map { position: relative; display: grid; grid-template-columns: 220px 1fr; gap: 20px; margin: 0 4% 0 6%; }
+.dash-map { position: relative; display: grid; grid-template-columns: 220px 1fr; gap: 20px; margin: 0 4% 0 10.5%; }
 .dash-map__how h3 { margin: 0 0 10px; font-size: 22px; }
 .dash-map__how h3 + ul + h3 { margin-top: 24px; }
 .dash-map__how ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font: 400 13px var(--body); }
 .dash-map__how li { display: flex; gap: 10px; align-items: center; }
 .dash-map__how i { width: 30px; height: 16px; background: var(--c); border: 1px solid #111; }
-.dash-map__how i.is-outside { background: #fff; }
 .dash-map__how i.is-dot { width: 16px; border-radius: 50%; border: 0; }
 .dash-map__how p { margin: 0; font: 400 13px var(--body); }
 .dash-map__map { position: relative; inset: auto; aspect-ratio: 1000 / 900; max-height: 90vh; }
 .dash-map__map .map__pan { position: absolute; inset: 0; overflow: hidden; }
 .dash-map__map .map__svg { left: 0; height: 100%; }
 .dash-map__map .map-panel { top: 2%; right: 0; max-height: none; }
-.dash-map__map .map-card__title { color: var(--yellow); }
-.dash-map__map .country--outside { fill: #fff; }
-.dash-map__map .map__range .country { stroke: var(--pale); }
-.dash-map__map .country--extinct { fill: #9e220a; }
-.dash-map__map .map__range .country--extinct:hover, .dash-map__map .map__range .country--extinct:focus-visible { fill: #b8301a; }
+/* chapter 07 and the map sit on red, with the story's map colours (full width: the red runs past the page column) */
+.dash-block--red, #map { background: var(--red); color: #fff; box-shadow: 0 0 0 100vmax var(--red); clip-path: inset(0 -100vmax); }
+.dash-block--red { margin-top: 0; padding-top: 120px; }
+#map { padding-bottom: 60px; margin-top: -1px; } /* no seam between the two red parts */
+#map .dash-note, #map .dash-sec__sub, #map .dash-map__how p { color: var(--pale); }
+#map .dash-map__how i { border-color: rgba(17, 17, 17, 0.55); }
+#map .dash-map__how i.is-outside { background: transparent; }
 
 /* ------------------------------------------------------------ footer */
 .dash-foot { margin: 40px 6% 0; padding: 20px 0 40px; border-top: 1px solid #111; text-align: center; font: 400 14px var(--body); }
@@ -180,6 +179,7 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 /* ------------------------------------------------------------ narrow screens: one column */
 @media (max-width: 760px) {
   .dash-block { margin: 60px 5vw 0; grid-template-columns: 1fr; }
+  .dash-block .dash-hero__figs, .dash-block .dash-hero__key { grid-column: auto; }
   .dash-block__num { grid-row: auto; font-size: 40px; }
   .dash-block__text { font-size: 16px; }
   .dash-sec { padding-top: 40px; }
@@ -203,5 +203,7 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
   .dash-map__map .map-panel { position: static; width: auto; max-height: none; margin-top: 10px; }
   .dash-map__map .map-card { position: static; inset: auto; transform: none; }
   .dash-map__map .map-card__close { display: none; }
-  .dash-top { padding: 8px 4vw; }
 }
+
+/* the hexagon map sits in the page column, as wide as the year charts */
+@media (min-width: 760px) { .dash-svg.dash-hexmap { width: 81%; margin: 0 8.5% 0 10.5%; } }

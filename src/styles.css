@@ -176,38 +176,6 @@ button { font: inherit; color: inherit; }
 .ctl:hover { text-decoration: underline; text-underline-offset: 4px; }
 .ctl:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
-/* ------------------------------------------------------------------ menu (frame MENU) */
-.menu-btn, .menu-close {
-  position: fixed; z-index: 60; top: 0; right: 0; width: 134px; height: 67px;
-  padding: 0; background: none; border: 0; cursor: pointer;
-}
-.menu-btn svg, .menu-close svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.menu-btn svg path { fill: var(--black); }
-.menu-close svg path { fill: var(--pale); }
-.menu-btn__label {
-  position: absolute; top: 18px; left: 0; right: 0; text-align: center;
-  font: 900 16px var(--display); font-stretch: 75%; text-transform: uppercase; color: var(--pale);
-}
-.menu-close .menu-btn__label { color: var(--black); }
-.menu-btn:focus-visible, .menu-close:focus-visible { outline: 2px solid var(--pale); outline-offset: -6px; }
-
-.menu {
-  position: fixed; z-index: 70; inset: 0; background: var(--black); color: var(--pale);
-  display: grid; grid-template-columns: 1.6fr 1fr; gap: 4vw; align-content: center;
-  padding: 8vh 6vw;
-}
-.menu[hidden] { display: none; }
-.menu a { color: inherit; text-decoration: none; }
-.menu a:hover, .menu a:focus-visible { text-decoration: underline; text-underline-offset: 6px; }
-.menu__chapters ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35em; font-size: clamp(26px, min(3.5vw, 5.5vh), 50px); }
-.menu__chapters a { font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; }
-.menu__num { display: inline-block; width: 2.4em; font-weight: 400; font-stretch: 100%; }
-.menu__side { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6em; font-size: clamp(26px, min(3.5vw, 5.5vh), 50px); }
-.menu__about, .menu__dashboard { font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; }
-.menu__dashboard { background: var(--pale); color: var(--black) !important; padding: 0 0.15em; }
-.menu__tiger { position: absolute; right: 1.5vw; bottom: 11vh; width: clamp(110px, 16vw, 235px); height: auto; pointer-events: none; }
-.menu__contact { margin-top: auto; font: 400 clamp(14px, 2vw, 30px) var(--display); }
-
 /* ------------------------------------------------------------------ mobile (93-map_1/2, 101_mobile) */
 @media (max-width: 700px) and (orientation: portrait) {
   .chapter__inner { left: 6vw; right: 6vw; top: auto; bottom: 18vh; max-width: none; }
@@ -256,13 +224,6 @@ button { font: inherit; color: inherit; }
   .final__controls { gap: 22px; }
 }
 
-@media (max-width: 700px) and (orientation: portrait) {
-  .menu { grid-template-columns: 1fr; align-content: start; padding: 90px 7vw 7vh; gap: 40px; }
-  .menu__contact { margin-top: 12px; }
-  .menu__tiger { width: 110px; bottom: 4vh; right: 4vw; }
-  .menu-btn, .menu-close { width: 100px; height: 50px; }
-  .menu-btn__label { top: 11px; font-size: 13px; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .hint svg { animation: none; }
@@ -276,8 +237,9 @@ html, body { background: var(--pale); }
 /* Intro (frames 1–8) */
 .intro__stage { background: var(--pale); color: var(--black); display: grid; place-items: center; }
 .intro__zoom { display: grid; place-items: center; transform-origin: 50% 47%; will-change: transform, opacity; }
-.intro__title { grid-area: 1 / 1; margin: 0; display: grid; justify-items: center; letter-spacing: -0.055em; } /* very tight: the letters almost touch */
-.intro__title > span { display: block; line-height: 0.74; } /* tight leading: the two words almost touch, as in frame 3 */
+.intro__title { grid-area: 1 / 1; margin: 0; display: grid; justify-items: center; }
+/* very tight: the letters touch. Set on each word, so the em is that word's size */
+.intro__title > span { display: block; line-height: 0.74; letter-spacing: -0.075em; padding-right: 0.075em; } /* the last letter overhangs its box: centre the letters, not the box */ /* tight leading: the two words almost touch, as in frame 3 */
 .intro__trafficking { margin-top: 0.04em; }
 .intro__tiger { font-size: min(33vw, 56vh); }         /* TIGER spans ~83% of the width, as in frame 3 */
 .intro__trafficking { font-size: min(14.2vw, 24vh); } /* TRAFFICKING ~80% of the width */

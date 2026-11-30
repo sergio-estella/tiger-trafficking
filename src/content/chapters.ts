@@ -43,7 +43,7 @@ export const story: Section[] = [
   {
     kind: 'opener', id: 'ch02', number: '02.', frames: '16–21', theme: 'pale',
     title: 'Sold in pieces',
-    body: 'Some tigers are found alive.<br />Others are found dead.<br />In many seizures,<br />what authorities find is a skin, bones, claws or teeth.',
+    body: 'Some tigers are found <strong>alive</strong>.<br />Others are found <strong>dead</strong>.<br />In many seizures,<br />what authorities find is <strong>a skin, bones, claws or teeth</strong>.',
     enter: { title: 'right', body: 'below' }, exit: { title: 'left', body: 'above' },
   },
   { kind: 'faces', frames: '22–28' },
@@ -58,7 +58,7 @@ export const story: Section[] = [
   {
     kind: 'opener', id: 'ch04', number: '04.', frames: '50–56', theme: 'pale',
     title: 'What is trafficked',
-    body: 'Skins and bones tell one part of the story. Claws and teeth tell another. The mix of parts found in seizures changes from year to year.',
+    body: '<strong>Skins and bones</strong> tell one part of the story. <strong>Claws and teeth</strong> tell another. The mix of parts found in seizures <strong>changes from year to year</strong>.',
     enter: { title: 'right', body: 'below' }, exit: { title: 'left', body: 'above' },
   },
   { kind: 'parts', frames: '57–62' },
@@ -67,13 +67,13 @@ export const story: Section[] = [
   {
     kind: 'opener', id: 'ch05', number: '05.', frames: '80–83', theme: 'pale',
     title: 'People jailed',
-    body: 'How many people were jailed for tiger trafficking, and where? The available records show how those numbers vary by year and country.',
+    body: 'How many people were <strong>jailed for tiger trafficking</strong>, and where? The available records show how those numbers vary <strong>by year and country</strong>.',
     enter: { title: 'right', body: 'below' }, exit: { title: 'right', body: 'above' }, // 80: the title comes in from the right
   },
   {
     kind: 'opener', id: 'ch06', number: '06.', frames: '84–85', theme: 'pale',
     title: 'Seizures recorded',
-    body: 'Between January 2020 and June 2025, authorities recorded seizures both within and beyond tiger-range countries.',
+    body: 'Between January 2020 and June 2025, authorities recorded seizures both <strong>within and beyond tiger-range countries</strong>.',
     enter: { title: 'none', body: 'none' }, exit: { title: 'above', body: 'above' },
   },
   { kind: 'seizures', frames: '86–91' }, // hexagons + threads; ends in blood, into chapter 07

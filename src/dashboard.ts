@@ -14,6 +14,7 @@ import '@fontsource/roboto-slab/700.css';
 import '@fontsource/anton/400.css';
 import './styles.css';
 import './dashboard.css';
+import { mountMenu } from './menu';
 
 import { EVENTS, PARTS, YEAR_COLORS as C, parseCsv, partByKey, partTotals, pct, years, type PartKey, type YearRow } from './data/series';
 import { HEAD_ASPECT, drawHead, hatchDefs, svgEl, voronoiHead } from './charts/faces';
@@ -26,6 +27,8 @@ import { placeTip, type Side } from './tip';
 import headUrl from './assets/tiger-head.svg?url';
 import keyCsv from './data/key_figures.csv?raw';
 import legendCsv from './data/parts_head_legend.csv?raw';
+
+mountMenu('dashboard');
 
 const fmt = new Intl.NumberFormat('en-GB');
 const root = document.querySelector<HTMLElement>('#dash')!;
@@ -125,18 +128,14 @@ function widget(el: HTMLElement, render: (w: number) => void) {
   const hero = html('section', 'dash-hero');
   hero.innerHTML = `
     <p class="dash-hero__lines">
-      <span>Around 1900 there were <b class="is-red">~${k('wild_tigers_around_1900')}</b> wild tigers.</span>
-      <span>Today there are <b class="is-green">~${k('wild_tigers_2023')}</b> (2023 estimate).</span>
-      <span>Between 2000 and June 2025, ${k('tigers_seized')} tigers were seized in ${k('seizures')} seizures.</span>
+      <span>Between 2000 and June 2025, <strong>${k('tigers_seized')} tigers</strong> were seized in <strong>${k('seizures')} seizures</strong>.</span>
     </p>
     <h1 class="dash-hero__title display">
       <span class="dash-hero__tiger"><span>Tiger</span><span class="dash-hero__head" style="background-image:url('${headUrl}')" aria-hidden="true">Tiger</span></span>
       <span>Trafficking</span>
     </h1>
     <p class="dash-hero__data">Data: TRAFFIC · Skin and Bones (2022, 2025) · Global Tiger Forum (2023)</p>
-    <h2 class="dash-hero__kicker display">Sold in pieces</h2>
-    <p class="dash-hero__figs"><b>${k('tigers_seized')}</b> tigers seized in <b>${k('seizures')}</b> seizures · <b class="is-teal">${k('people_jailed')}</b> <span class="is-teal">people jailed 2000 – June 2022</span></p>
-    <p class="dash-hero__key">Seizures 2000 – June 2025 · units seized 2000 – June 2022 · one year = one slice, one head, one guide line</p>`;
+`;
   root.append(hero);
 }
 
@@ -221,7 +220,7 @@ function widget(el: HTMLElement, render: (w: number) => void) {
   el.querySelector('.dash-sec__head')!.remove();
   const box = html('div', 'dash-clock');
   const legend = html('ul', 'dash-clock__legend', CLOCK_LEGEND.map(([c, t, kind]) => `<li><span class="clock__sw clock__sw--${kind ?? 'box'}" style="--c:${c}"></span>${t}</li>`).join(''));
-  const note = html('p', 'dash-note', 'All rings read on the same radius: one year = one slice. Rings are drawn to their own scale. * 2025 = January–June (dashed).');
+  const note = html('p', 'dash-note', 'All rings read on the same radius: one year = one slice. Rings are drawn to their own scale. <br/>* 2025 = January–June (dashed).');
   body.append(box, legend, note);
   widget(el, (W) => {
     const S = Math.min(W, 1000);
@@ -258,6 +257,15 @@ function widget(el: HTMLElement, render: (w: number) => void) {
     g.append(highlight);
     s.addEventListener('click', (e) => e.stopPropagation()); // a tap on a slice keeps its card
     box.replaceChildren(s);
+    // the reading note sits under the 2010 event, lined up with it (in the flow on phones)
+    if (narrow()) { note.classList.remove('dash-clock__note'); body.append(note); return; }
+    note.classList.add('dash-clock__note');
+    box.append(note);
+    const ev = Array.from(s.querySelectorAll('text')).find((t) => t.textContent?.includes('St. Petersburg'));
+    if (!ev) return;
+    const r = ev.getBoundingClientRect(), c = box.getBoundingClientRect();
+    note.style.left = `${r.left - c.left}px`;
+    note.style.top = `${r.bottom - c.top + 14}px`;
   });
 }
 
@@ -550,7 +558,7 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
   card.hidden = true;
   document.body.append(card);
   widget(el, () => {
-    const box = narrow() ? { x: 430, y: 40, w: 820, h: 790 } : { x: 140, y: 20, w: 1300, h: 850 };
+    const box = narrow() ? { x: 430, y: 40, w: 820, h: 790 } : { x: 140, y: 20, w: 1165, h: 850 };
     const s = svgEl('svg', { viewBox: `${box.x} ${box.y} ${box.w} ${box.h}`, class: 'dash-svg dash-hexmap' });
     const g = svgEl('g');
     s.append(g);
@@ -569,7 +577,7 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
         <h3 class="display">How to read</h3>
         <ul>
           <li><i style="--c:#111"></i>tiger range, wild tigers left</li>
-          <li><i style="--c:#9e220a"></i>tiger range, extinct in the wild</li>
+          <li><i style="--c:var(--extinct-land)"></i>tiger range, extinct in the wild</li>
           <li><i class="is-outside"></i>outside the tiger range</li>
           <li><i class="is-dot" style="--c:#24520f"></i>wild tigers 2023 (area ∝ number)</li>
         </ul>
@@ -595,17 +603,25 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
 // ------------------------------------------------------------------ blocks: a title and a short text before each group of widgets
 // (the story's chapters, rewritten for a page you browse rather than scroll through)
 const BLOCKS: [string, string, string, string][] = [
-  ['seized', '02.', 'Sold in pieces', 'Some tigers are found alive, others dead. In many seizures, what authorities find is a skin, bones, claws or teeth. First, which parts were seized between 2000 and June 2025; then how that mix looked year by year.'],
+  ['seized', '02.', 'Sold in pieces', 'Some tigers are found <strong>alive</strong>, others <strong>dead</strong>. In many seizures, what authorities find is <strong>a skin, bones, claws or teeth</strong>. First, which parts were seized between 2000 and June 2025; then how that mix looked year by year.'],
   ['clock', '03.', 'How many tigers?', `In 2016, authorities recorded <strong>135 seizures involving 320 tigers</strong>; a year later, <strong>120 seizures involving 126 tigers</strong>. The clock puts every yearly figure on one circle; the charts below it follow seizures, tigers seized and whole animals year by year, inside and outside tiger range countries.`],
-  ['trafficked', '04.', 'What is trafficked', 'Skins and bones tell one part of the story; claws and teeth tell another. The mix of parts found in seizures changes from period to period: the trophy loses weight, and the tiger is increasingly sold in pieces.'],
-  ['jailed', '05.', 'People jailed', 'How many people were jailed for tiger trafficking, and where? The available records cover 2000 – 2021 and show how those numbers vary by year and country.'],
-  ['where', '06.', 'Seizures recorded', 'Between January 2020 and June 2025, authorities recorded seizures both within and beyond tiger range countries. Each thread joins a year to a country: follow a year, or a country, to see where the seizures happened.'],
+  ['trafficked', '04.', 'What is trafficked', '<strong>Skins and bones</strong> tell one part of the story; <strong>claws and teeth</strong> tell another. The mix of parts found in seizures changes from period to period: the trophy loses weight, and the tiger is increasingly <strong>sold in pieces</strong>.'],
+  ['jailed', '05.', 'People jailed', 'How many people were <strong>jailed for tiger trafficking</strong>, and where? The available records cover 2000 – 2021 and show how those numbers vary <strong>by year and country</strong>.'],
+  ['where', '06.', 'Seizures recorded', 'Between January 2020 and June 2025, authorities recorded seizures both <strong>within and beyond tiger range countries</strong>. Each thread joins a year to a country: follow a year, or a country, to see where the seizures happened.'],
   ['map', '07.', 'Tigers extinct', `Wild tigers once lived in <strong>Cambodia, Laos and Viet Nam</strong>. They have disappeared from all three. Elsewhere in Asia, they survive in parts of their former range.`],
 ];
 for (const [id, num, title, body] of BLOCKS) {
   const target = document.getElementById(id);
   if (!target) continue;
   const b = html('section', 'dash-block', `<span class="dash-block__num">${num}</span><h2 class="dash-block__title display">${title}</h2><p class="dash-block__text">${body}</p>`);
+  // the summary of the whole page sits under the first block's text
+  if (id === 'map') b.classList.add('dash-block--red'); // chapter 07 and the map: on red, as in the story
+  if (id === 'seized') b.insertAdjacentHTML('beforeend', `
+    <p class="dash-hero__figs"><b>${k('tigers_seized')}</b> tigers seized in <b>${k('seizures')}</b> seizures · <b class="is-teal">${k('people_jailed')}</b> <span class="is-teal">people jailed 2000 – June 2022</span></p>
+    <p class="dash-hero__key">Seizures 2000 – June 2025 · units seized 2000 – June 2022 · one year = one slice, one head, one guide line</p>`);
+  // the block already carries the title: the widget keeps only its description
+  const h = target.querySelector<HTMLElement>('.dash-sec__title');
+  if (h && h.textContent?.trim().toLowerCase() === title.toLowerCase()) h.remove();
   target.before(b);
 }
 
