@@ -146,7 +146,9 @@ export function buildFaces(): HTMLElement {
   let activePart: PartKey | null = null;
   let activeYear: number | null = null;
 
+  // one reading at a time: a cell's legend closes the year's note, and the other way round
   function showPart(key: PartKey | null) {
+    if (key !== null && activeYear !== null) showYear(null);
     activePart = key;
     leader.innerHTML = '';
     for (const [k, el] of labelEls) el.classList.toggle('is-on', k === key);
@@ -168,6 +170,7 @@ export function buildFaces(): HTMLElement {
   }
 
   function showYear(year: number | null) {
+    if (year !== null && activePart !== null) showPart(null);
     activeYear = year;
     for (const y of yearEls) y.g.classList.toggle('is-on', y.year.year === year);
     if (year === null) { note.hidden = true; yearLeader.setAttribute('points', ''); return; }

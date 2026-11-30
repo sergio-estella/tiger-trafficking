@@ -19,7 +19,7 @@ import { gsap } from 'gsap';
 import { registerScene } from '../engine';
 import { parseCsv } from '../data/series';
 import { svgEl } from '../charts/faces';
-import { drawHexmap, range, type Hexmap } from '../charts/hexmap';
+import { drawHexmap, range, MOBILE_BOX, type Hexmap } from '../charts/hexmap';
 import countriesCsv from '../data/data_countries.csv?raw';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,14 +58,15 @@ export function buildSeizures(): HTMLElement {
     const W = vw(), H = vh();
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     // the 1440 × 900 frame, fitted inside the screen
-    // phones: only the hexagons and their threads (the key and the grey hexagons are left out)
-    const box = H > W ? { x: 430, y: 40, w: 820, h: 790 } : { x: 0, y: 0, w: 1440, h: 900 };
+    // phones (frame 86_mobile): tabs, hexagons and key, from the top of the screen
+    const mobile = H > W;
+    const box = mobile ? MOBILE_BOX : { x: 0, y: 0, w: 1440, h: 900 };
     k = Math.min(W / box.w, H / box.h);
-    const ox = (W - box.w * k) / 2 - box.x * k, oy = (H - box.h * k) / 2 - box.y * k;
+    const ox = (W - box.w * k) / 2 - box.x * k, oy = mobile ? -box.y * k : (H - box.h * k) / 2 - box.y * k;
     stage.classList.toggle('is-narrow', H > W);
     root = svgEl('g', { transform: `translate(${ox} ${oy}) scale(${k})` });
     svg.append(root);
-    hex = drawHexmap(root, card, stage, () => explorable);
+    hex = drawHexmap(root, card, stage, () => explorable, { mobile });
     ({ hexGs, outsideGs, tags, threads, notes } = hex);
     buildBlood();
   }

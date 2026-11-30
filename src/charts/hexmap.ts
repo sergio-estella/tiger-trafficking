@@ -64,7 +64,16 @@ export interface Hexmap {
  * @param focusHost element that gets `has-focus` while something is selected
  * @param active whether hover / tap is live (false while a scene animates)
  */
-export function drawHexmap(root: SVGGElement, card: HTMLElement, focusHost: HTMLElement, active: () => boolean = () => true): Hexmap {
+/**
+ * Phones (frame 86_mobile, `mobile`): the year tags become a row of tabs at the top, the
+ * card opens under them across the screen (with a close button), the hexagons are
+ * drawn bigger and without threads, and the key sits under them. Frame area to show:
+ * MOBILE_BOX (in the same 1440 × 900 coordinates, at 1 unit = 1 px on a 390 px phone).
+ */
+export const MOBILE_BOX = { x: 485, y: 87, w: 390, h: 844 };
+
+export function drawHexmap(root: SVGGElement, card: HTMLElement, focusHost: HTMLElement, active: () => boolean = () => true, opts: { mobile?: boolean } = {}): Hexmap {
+  const mobile = !!opts.mobile;
   let hexGs: SVGGElement[] = [], outsideGs: SVGGElement[] = [], tags: SVGGElement[] = [];
   let threads: { el: SVGPathElement; c: number; y: number }[] = [];
   let notes: SVGGElement;
@@ -80,22 +89,30 @@ function focus(sel: Sel) {
   hexGs.forEach((g, i) => g.classList.toggle('is-on', !!sel && (sel.country === i || (sel.year !== undefined && range[i].byYear[sel.year] > 0))));
   tags.forEach((g, y) => g.classList.toggle('is-on', !!sel && (sel.year === y || (sel.country !== undefined && range[sel.country].byYear[y] > 0))));
   if (!sel) { card.hidden = true; return; }
+  const close = mobile ? '<button class="seizures__close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button>' : '';
   if (sel.country !== undefined) {
     const c = range[sel.country];
-    card.innerHTML = `<strong>${c.name}</strong>
+    card.innerHTML = `${close}<strong>${c.name}</strong>
       <p>${c.seizures} seizures, 2020 – June 2025 · ${c.whole == null ? 'no whole animals data' : `${c.whole}% with whole animals`}</p>
       <p>Wild tigers (2023): ${c.wild ? fmt.format(c.wild) : 'none'}</p>
       <ol class="seizures__bars">${c.byYear.map((n, y) => `<li><span>${YEARS[y]}</span><i style="width:${n * 2}px;background:${c.thread}"></i><b>${n}</b></li>`).join('')}</ol>`;
   } else {
     const y = sel.year!;
     const list = range.map((c) => ({ c, n: c.byYear[y] })).filter((d) => d.n > 0).sort((a, b) => b.n - a.n);
-    card.innerHTML = `<strong>${YEARS[y].replace('*', ' (Jan–Jun)')}</strong>
+    card.innerHTML = `${close}<strong>${YEARS[y].replace('*', ' (Jan–Jun)')}</strong>
       <p>${yearTotals[y]} seizures in tiger range countries</p>
       <ol class="seizures__bars">${list.map((d) => `<li><span>${d.c.name}</span><i style="width:${d.n * 2}px;background:${d.c.thread}"></i><b>${d.n}</b></li>`).join('')}</ol>`;
   }
   card.hidden = false;
   card.classList.toggle('is-year', sel.year !== undefined);
+  card.classList.toggle('is-sheet', mobile);
   yLeader.setAttribute('points', '');
+  if (mobile) {
+    // under the row of tabs, across the screen
+    const r = tags[0].getBoundingClientRect();
+    Object.assign(card.style, { left: '12px', right: '12px', top: `${r.bottom + 8}px`, bottom: 'auto' });
+    return;
+  }
   if (sel.year !== undefined) {
     // right of the tags and lower, never over the threads; a line joins it to its year
     const m = root.getScreenCTM();
@@ -127,12 +144,15 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   defs.innerHTML = `<pattern id="seiz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f6dd3c"/><line x1="0" y1="0" x2="0" y2="6" stroke="#5a4a10" stroke-width="1.6"/></pattern>`;
   root.append(defs);
 
-  // threads first (under the hexagons)
+  // threads first (under the hexagons); none on phones
   const tg = svgEl('g', { class: 'seizures__threads' });
   root.append(tg);
   threads = [];
-  const tagX = (y: number) => 992 + y * 52, tagY = 63; // bigger tags, a little more apart
-  range.forEach((c, ci) => {
+  // phones: a row of tabs across the top of the screen
+  const TAG_W = mobile ? 56 : 46, TAG_H = mobile ? 24 : 26;
+  const tagX = (y: number) => (mobile ? MOBILE_BOX.x + 12 + TAG_W / 2 + y * 62 : 992 + y * 52), tagY = mobile ? MOBILE_BOX.y + 66 : 63; // phones: below the menu button
+  if (mobile) card.onclick = (e) => { if ((e.target as Element).closest('.seizures__close')) { pinned = null; focus(null); } };
+  if (!mobile) range.forEach((c, ci) => {
     c.byYear.forEach((n, y) => {
       if (!n) return;
       const [hx, hy] = c.pos;
@@ -148,7 +168,7 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   // year tags
   tags = YEARS.map((label, y) => {
     const g = svgEl('g', { class: 'seizures__tag', tabindex: 0, role: 'button', 'aria-label': `${label}: ${yearTotals[y]} seizures` });
-    g.append(svgEl('rect', { x: tagX(y) - 23, y: tagY - 13, width: 46, height: 26 }));
+    g.append(svgEl('rect', { x: tagX(y) - TAG_W / 2, y: tagY - TAG_H / 2, width: TAG_W, height: TAG_H }));
     const t = svgEl('text', { x: tagX(y), y: tagY + 5, 'text-anchor': 'middle' });
     t.textContent = label;
     g.append(t);
@@ -157,8 +177,10 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
     return g;
   });
 
-  const hint = svgEl('text', { x: tagX(0) - 36, y: tagY + 5, 'text-anchor': 'end', class: 'seizures__hint' });
-  hint.textContent = 'Hover or tap a year or a country for more information →';
+  const hint = mobile
+    ? svgEl('text', { x: tagX(0) - TAG_W / 2, y: tagY + 34, class: 'seizures__hint' })
+    : svgEl('text', { x: tagX(0) - 36, y: tagY + 5, 'text-anchor': 'end', class: 'seizures__hint' });
+  hint.textContent = mobile ? 'Tap a year or a country for more information' : 'Hover or tap a year or a country for more information →';
   root.append(hint);
   // the year card sits right of the tags and lower, joined by a line (as the head's legends)
   yLeader = svgEl('polyline', { class: 'seizures__yleader', points: '' });
@@ -196,7 +218,8 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   });
 
   // how to read
-  const how = svgEl('g', { class: 'seizures__how', transform: 'translate(150 100)' });
+  // phones: under the hexagons, smaller
+  const how = svgEl('g', { class: 'seizures__how', transform: mobile ? `translate(${MOBILE_BOX.x + 16} 800) scale(0.8)` : 'translate(150 100)' });
   how.innerHTML = `<text class="seizures__h">How to read each hexagon</text>
     <g transform="translate(42 76)"><path d="${hexPath(38)}" fill="#ffdd03" stroke="#e2560c" stroke-width="2.5"/>
       <clipPath id="seiz-clip-how"><path d="${hexPath(37)}"/></clipPath>
@@ -204,9 +227,13 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
       <circle r="11" class="seizures__wild"/></g>
     <text x="100" y="30" class="seizures__how-t" fill="#24520f">green circle = wild tigers (2023), area ∝ number</text>
     <text x="100" y="50" class="seizures__how-t" fill="#24520f">dashed circle = no wild tigers</text>
-    <text x="100" y="70" class="seizures__how-t">hatched fill from the bottom = % of seizures with whole animals, 2020–25</text>
+    ${mobile
+      ? `<text x="100" y="70" class="seizures__how-t">hatched fill from the bottom = % of seizures</text>
+    <text x="100" y="90" class="seizures__how-t">with whole animals, 2020–25</text>
+    <text x="100" y="110" class="seizures__how-t">outline = country colour, as in “People jailed”</text>`
+      : `<text x="100" y="70" class="seizures__how-t">hatched fill from the bottom = % of seizures with whole animals, 2020–25</text>
     <text x="100" y="90" class="seizures__how-t">outline = country colour, as in “People jailed”</text>
-    <text x="100" y="110" class="seizures__how-t">thread width = seizures that year</text>
+    <text x="100" y="110" class="seizures__how-t">thread width = seizures that year</text>`}
     <g transform="translate(100 124)"><path d="${hexPath(9)}" transform="translate(9 9)" class="seizures__hex-fill is-zero" stroke="#8c8070" stroke-width="1.5"/><text x="26" y="14" class="seizures__how-t">no seizures in 2020–25</text></g>`;
   root.append(how);
 

@@ -18,7 +18,7 @@ import { mountMenu } from './menu';
 
 import { EVENTS, PARTS, YEAR_COLORS as C, parseCsv, partByKey, partTotals, pct, years, type PartKey, type YearRow } from './data/series';
 import { HEAD_ASPECT, drawHead, hatchDefs, svgEl, voronoiHead } from './charts/faces';
-import { drawClock, clockCard, LEGEND as CLOCK_LEGEND } from './charts/clock';
+import { drawClock, clockCard, LEGEND as CLOCK_LEGEND, LEGEND_SIMPLE as CLOCK_LEGEND_SIMPLE } from './charts/clock';
 import { AXES, PERIOD_COLORS, YEAR_STOPS, drawRadar, periods, periodOf, val } from './charts/radar';
 import { drawHexmap } from './charts/hexmap';
 import { COUNTRIES, jailedRows, jailedTotals, jailedGrand, peakNote } from './data/jailed';
@@ -241,7 +241,8 @@ function widget(el: HTMLElement, render: (w: number) => void) {
       const right = a.left + a.width / 2 > c.left + c.width / 2, down = a.top + a.height / 2 > c.top + c.height / 2;
       showTip(`<div class="dash-clock__card">${clockCard(years[i])}</div>`, a, [], [right ? 'right' : 'left', down ? 'below' : 'above', down ? 'above' : 'below', right ? 'left' : 'right']);
     };
-    const drawn = drawClock(g, R, { enter: show, leave: () => show(null), toggle: (i) => show(current === i ? null : i) });
+    const drawn = drawClock(g, R, { enter: show, leave: () => show(null), toggle: (i) => show(current === i ? null : i) }, { simple: narrow() });
+    legend.innerHTML = (narrow() ? CLOCK_LEGEND_SIMPLE : CLOCK_LEGEND).map(([c, t, kind]) => `<li><span class="clock__sw clock__sw--${kind ?? 'box'}" style="--c:${c}"></span>${t}</li>`).join('');
     drawn.centre.innerHTML = '';
     if (narrow()) {
       text(title, 0, -2, 'The trafficking clock', 'dash-clock__name is-small', 'middle');

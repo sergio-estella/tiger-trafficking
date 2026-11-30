@@ -207,3 +207,4 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 
 /* the hexagon map sits in the page column, as wide as the year charts */
 @media (min-width: 760px) { .dash-svg.dash-hexmap { width: 81%; margin: 0 8.5% 0 10.5%; } }
+.dash-clock__legend li:has(.clock__sw--none) { grid-column: 1 / -1; font-style: italic; }

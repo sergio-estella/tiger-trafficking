@@ -11,11 +11,12 @@ import { svgEl } from './faces';
 const fmt = new Intl.NumberFormat('en-GB');
 
 // Ring bands as fractions of the clock radius
-const RING = {
+type RingKey = 'wild' | 'seizures' | 'tigers' | 'outside' | 'whole' | 'parts' | 'jailed';
+const RINGS: Record<RingKey, readonly [number, number]> = {
   wild: [0.2, 0.3], seizures: [0.32, 0.47], tigers: [0.49, 0.64], outside: [0.66, 0.7],
   whole: [0.72, 0.83], parts: [0.85, 0.91], jailed: [0.93, 1.0],
-} as const;
-const RING_NAMES: [keyof typeof RING, string, string][] = [
+};
+const RING_NAMES: [RingKey, string, string][] = [
   ['jailed', 'people jailed', C.jailed], ['parts', 'trophy / amulet', C.trophy], ['whole', 'whole animals', '#111'],
   ['outside', '% outside range', '#111'], ['tigers', 'tigers seized', C.tigers], ['seizures', 'seizures', C.seizures],
   ['wild', 'wild tigers', C.wild],
@@ -27,6 +28,13 @@ export const LEGEND = [
   ['hatch', 'whole animals: live (% of seizures)'], [C.jailed, 'people jailed (2000–2021)'],
   [C.tigers, 'tigers seized in tiger range countries'], [C.trophy, '● trophy: skins + bones (% of part records)', 'dot'],
   [C.wild, '- - wild tigers (census: 2000, 2010, 2016, 2023)', 'dash'],
+];
+
+/** Phones: the simple clock has three rings; the card still gives every figure of the year */
+export const LEGEND_SIMPLE = [
+  [C.seizures, 'seizures in tiger range countries'], ['#fff', 'outside tiger range'],
+  [C.tigers, 'tigers seized in tiger range countries'], [C.wild, '- - wild tigers (census)', 'dash'],
+  ['#ffdd03', 'key event'], ['none', 'one slice = one year, 2000 → 2025 clockwise · tap a slice for all its figures', 'none'],
 ];
 
 export function clockCard(y: YearRow) {
@@ -52,7 +60,12 @@ export interface DrawnClock {
 }
 
 /** Draws the clock centred on `root`'s origin, radius R (needs the hatch pattern "clock-hatch") */
-export function drawClock(root: SVGGElement, R: number, hooks: ClockHooks): DrawnClock {
+export function drawClock(root: SVGGElement, R: number, hooks: ClockHooks, opts: { simple?: boolean } = {}): DrawnClock {
+  const simple = !!opts.simple;
+  // the simple clock (phones): wild tigers, seizures and tigers seized only, on wider rings
+  const RING = simple
+    ? { ...RINGS, wild: [0.2, 0.32], seizures: [0.36, 0.64], tigers: [0.68, 0.96] } as Record<RingKey, readonly [number, number]>
+    : RINGS;
   let decor: SVGGElement, centre: SVGGElement;
   const hits: SVGPathElement[] = [];
   // 26 slices + a 1.5-slice gap at 12 o'clock for the ring names
@@ -70,6 +83,7 @@ export function drawClock(root: SVGGElement, R: number, hooks: ClockHooks): Draw
     decor.append(svgEl('path', { d: arc()({ innerRadius: 0.3 * R, outerRadius: 1.05 * R, startAngle: a0(i), endAngle: a0(i) + step })!, class: 'clock__event' }));
     const mid = a0(i) + step / 2, rr = R * 1.16;
     const x = Math.sin(mid) * rr, y = -Math.cos(mid) * rr;
+    if (simple) continue; // no room for the names: the card tells the event
     const t = svgEl('text', { x, y, class: 'clock__event-label', 'text-anchor': x < 0 ? 'end' : 'start' });
     t.textContent = `${yr} · ${name.replace(/ \(.*\)$/, '').replace(', Thailand', '')}`;
     decor.append(t);
@@ -98,9 +112,9 @@ export function drawClock(root: SVGGElement, R: number, hooks: ClockHooks): Draw
       add(band(lerp(RING.tigers, u1), lerp(RING.tigers, u2), i), C.outside, { class: 'clock__outside' });
     } else if (y.tigersTotal != null) add(band(RING.tigers[0], lerp(RING.tigers, y.tigersTotal / max.tigers), i), C.tigers, { class: 'clock__partial' });
     // % outside: tone
-    if (y.pctOutside != null) add(band(RING.outside[0], RING.outside[1], i), '#111', { 'fill-opacity': Math.min(0.9, 0.1 + y.pctOutside / 45) });
+    if (!simple && y.pctOutside != null) add(band(RING.outside[0], RING.outside[1], i), '#111', { 'fill-opacity': Math.min(0.9, 0.1 + y.pctOutside / 45) });
     // whole animals: dead + live
-    if (y.pctDead != null) {
+    if (!simple && y.pctDead != null) {
       const ud = y.pctDead / max.whole, ul = (y.pctDead + (y.pctLive ?? 0)) / max.whole;
       add(band(RING.whole[0], lerp(RING.whole, ud), i), C.dead);
       add(band(lerp(RING.whole, ud), lerp(RING.whole, ul), i), 'url(#clock-hatch)');
@@ -112,10 +126,9 @@ export function drawClock(root: SVGGElement, R: number, hooks: ClockHooks): Draw
       const r = lerp(RING.parts, pct / 80) * R;
       g.append(svgEl('circle', { cx: Math.sin(mid) * r, cy: -Math.cos(mid) * r, r: Math.max(2, R * 0.009), fill: color }));
     };
-    dotAt(y.pctTrophy, C.trophy);
-    dotAt(y.pctAmulet, C.amulet);
+    if (!simple) { dotAt(y.pctTrophy, C.trophy); dotAt(y.pctAmulet, C.amulet); }
     // people jailed
-    if (y.jailed != null && y.jailed > 0) {
+    if (!simple && y.jailed != null && y.jailed > 0) {
       add(band(RING.jailed[0], lerp(RING.jailed, y.jailed / max.jailed), i), C.jailed);
       if (y.jailed >= 50) {
         const r = R * 0.965;
@@ -128,7 +141,7 @@ export function drawClock(root: SVGGElement, R: number, hooks: ClockHooks): Draw
     const rl = R * 1.07;
     const t = svgEl('text', { x: Math.sin(mid) * rl, y: -Math.cos(mid) * rl + 4, class: 'clock__label', 'text-anchor': 'middle' });
     t.textContent = y.partial ? `${y.year}*` : String(y.year);
-    g.append(t);
+    if (!simple || y.year % 5 === 0 || y.partial) g.append(t); // phones: one year in five
     // hit area
     const hit = svgEl('path', { d: arc()({ innerRadius: 0.3 * R, outerRadius: 1.12 * R, startAngle: a0(i), endAngle: a0(i) + step })!, class: 'clock__hit', tabindex: 0, role: 'button', 'aria-label': String(y.year) });
     hit.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hooks.enter(i); });
@@ -162,12 +175,14 @@ export function drawClock(root: SVGGElement, R: number, hooks: ClockHooks): Draw
   for (const c of census) {
     const [x, y] = wpt(c.i, c.v);
     decor.append(svgEl('circle', { cx: x, cy: y, r: 3, fill: C.wild }));
+    if (simple && (c.i === 0 || c.i >= years.length - 3)) continue; // phones: these would sit on the ring names
     const t = svgEl('text', { x, y: y - 7, class: 'clock__wild-label', 'text-anchor': 'middle' });
     t.textContent = fmt.format(c.v);
     decor.append(t);
   }
   // Ring names in the gap at 12 o'clock
   for (const [key, name, color] of RING_NAMES) {
+    if (simple && !['wild', 'seizures', 'tigers'].includes(key)) continue;
     const r = ((RING[key][0] + RING[key][1]) / 2) * R;
     const t = svgEl('text', { x: 0, y: -r + 4, class: 'clock__ring-name', 'text-anchor': 'middle', fill: color });
     t.textContent = name;
@@ -178,15 +193,16 @@ export function drawClock(root: SVGGElement, R: number, hooks: ClockHooks): Draw
   // (the headline sits top right, with the legend)
   const t1 = svgEl('text', { x: 0, y: -3, 'text-anchor': 'middle', class: 'clock__sub' }); t1.textContent = '2000 → 2025, clockwise';
   const t2 = svgEl('text', { x: 0, y: 10, 'text-anchor': 'middle', class: 'clock__sub' }); t2.textContent = 'one slice = one year';
-  centre.append(t1, t2);
+  if (!simple) centre.append(t1, t2); // phones: no room in the middle; the legend says it
   root.append(centre);
   // 2016 annotation
+  const highlightArc = (i: number) => arc()({ innerRadius: 0.3 * R, outerRadius: 1.04 * R, startAngle: a0(i), endAngle: a0(i) + step })!;
+  if (simple) return { decor, centre, yearGs, hits, highlightArc };
   const i16 = years.findIndex((y) => y.year === 2016);
   const m16 = a0(i16) + step / 2;
   const ax = Math.sin(m16) * R * 1.25, ay = -Math.cos(m16) * R * 1.25;
   const ann = svgEl('text', { x: ax, y: ay, class: 'clock__ann', 'text-anchor': 'end' });
   ann.innerHTML = '<tspan font-weight="700">320 tigers seized,</tspan><tspan x="' + ax + '" dy="1.2em">the most of any year</tspan>';
   decor.append(ann);
-  const highlightArc = (i: number) => arc()({ innerRadius: 0.3 * R, outerRadius: 1.04 * R, startAngle: a0(i), endAngle: a0(i) + step })!;
   return { decor, centre, yearGs, hits, highlightArc };
 }

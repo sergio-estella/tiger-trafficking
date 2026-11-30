@@ -356,6 +356,8 @@ html, body { background: var(--pale); }
 .clock__sw--box[style*="#fff"] { background: #fff; }
 .clock__sw--dot { width: 10px; height: 10px; border-radius: 50%; border: 0; margin: 0 3px; }
 .clock__sw--dash { height: 0; border: 0; border-top: 2px dashed var(--c); }
+.clock__sw--none { display: none; }
+.clock__legend li:has(.clock__sw--none) { grid-column: 1 / -1; font-style: italic; }
 .clock__sw[style*="hatch"] { background: repeating-linear-gradient(45deg, #111 0 2px, #fff 2px 4px); }
 .clock__note { position: absolute; left: 74.5vw; top: calc(33vh + 300px); margin: 0; max-width: 300px; font: 400 12.5px/1.35 var(--body); color: #3d3320; }
 .clock-card { position: absolute; z-index: 2; left: 74.5vw; top: 33vh; width: 280px; padding: 14px 16px; background: var(--black); color: #fff; font: 400 13px/1.35 var(--body); pointer-events: none; }
@@ -424,6 +426,10 @@ html, body { background: var(--pale); }
 .parts__wipe circle { fill: var(--pale); }
 @media (orientation: portrait) {
   .parts__grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
+  /* two columns: swap claws / teeth and paws / bones so the squares still alternate (checkerboard) */
+  .parts__tile:nth-child(3) { order: 4; } .parts__tile:nth-child(4) { order: 3; }
+  .parts__tile:nth-child(5) { order: 6; } .parts__tile:nth-child(6) { order: 5; }
+  .parts__tile:nth-child(7) { order: 7; } .parts__tile:nth-child(8) { order: 8; }
   .parts__tile figcaption { bottom: 1.2vh; font-size: 11px; }
   .parts__tile img { width: min(30vw, 15vh); height: min(30vw, 15vh); margin-bottom: 3vh; }
 }
@@ -564,4 +570,17 @@ html, body { background: var(--pale); }
 .seizures__bars li { display: grid; grid-template-columns: 74px auto 1fr; gap: 6px; align-items: center; }
 .seizures__bars i { height: 9px; display: block; min-width: 1px; }
 .seizures__bars b { font-weight: 700; }
-.seizures__stage.is-narrow .seizures__how, .seizures__stage.is-narrow .seizures__outside, .seizures__stage.is-narrow .seizures__foot, .seizures__stage.is-narrow .seizures__notes { display: none; }
+/* phones (86_mobile): the card opens under the tabs, across the screen, and closes with its X */
+.seizures__card.is-sheet { width: auto; padding: 14px 16px 16px; font-size: 13px; pointer-events: auto; }
+.seizures__card.is-sheet strong { font-size: 34px; margin-right: 40px; }
+.seizures__card.is-sheet .seizures__bars li { grid-template-columns: 80px auto 1fr; }
+.seizures__card.is-sheet .seizures__bars i { height: 11px; }
+.seizures__close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0; background: none; border: 0; cursor: pointer; }
+.seizures__close svg { width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 2; }
+.is-narrow .seizures__tag text { font-size: 12px; }
+.is-narrow .seizures__tag.is-on rect { fill: #ffdd03; stroke-width: 2; }
+.is-narrow .seizures__tag.is-on text { fill: #111; }
+.is-narrow .seizures__tag:not(.is-on) rect { stroke: rgba(17, 17, 17, 0.3); }
+.is-narrow .seizures__hint { font-size: 12px; }
+.is-narrow .seizures__name, .is-narrow .seizures__n { font-size: 11px; }
+.seizures__stage.is-narrow .seizures__outside, .seizures__stage.is-narrow .seizures__foot, .seizures__stage.is-narrow .seizures__notes { display: none; }

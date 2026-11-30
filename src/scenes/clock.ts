@@ -17,7 +17,7 @@ import { gsap } from 'gsap';
 import { registerScene } from '../engine';
 import { YEAR_COLORS as C, years } from '../data/series';
 import { hatchDefs, svgEl } from '../charts/faces';
-import { drawClock, clockCard, LEGEND } from '../charts/clock';
+import { drawClock, clockCard, LEGEND, LEGEND_SIMPLE } from '../charts/clock';
 import { placeTip, type Side } from '../tip';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,7 +35,7 @@ export function buildClock(): HTMLElement {
     <div class="scene__stage clock__stage">
       <h2 class="clock__head display">The trafficking clock</h2>
       <svg class="clock__svg" aria-hidden="true"></svg>
-      <ul class="clock__legend">${LEGEND.map(([c, t, kind]) => `<li><span class="clock__sw clock__sw--${kind ?? 'box'}" style="--c:${c}"></span>${t}</li>`).join('')}</ul>
+      <ul class="clock__legend"></ul>
       <p class="clock__note">All rings read on the same radius: one year = one slice. Rings are drawn to their own scale. 2025 = January–June (dashed).</p>
       <div class="clock-card" hidden></div>
     </div>`;
@@ -58,10 +58,12 @@ export function buildClock(): HTMLElement {
     const W = vw(), H = vh();
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.append(hatchDefs('clock-hatch', 4));
-    R = portrait() ? Math.min(W * 0.44, H * 0.28) : Math.min(H * 0.44, W * 0.3);
+    R = portrait() ? Math.min(W * 0.39, H * 0.28) : Math.min(H * 0.44, W * 0.3);
     cx = portrait() ? W / 2 : W * 0.39;
-    cy = portrait() ? H * 0.36 : H * 0.5;
+    cy = portrait() ? H * 0.38 : H * 0.5;
     const root = svgEl('g', { transform: `translate(${cx} ${cy})` });
+    // phones: a simpler clock (three rings) and its shorter legend
+    legend.innerHTML = (portrait() ? LEGEND_SIMPLE : LEGEND).map(([c, t, kind]) => `<li><span class="clock__sw clock__sw--${kind ?? 'box'}" style="--c:${c}"></span>${t}</li>`).join('');
     rootG = root;
     svg.append(root);
 
@@ -69,7 +71,7 @@ export function buildClock(): HTMLElement {
       enter: (i) => { if (explorable) show(i); },
       leave: () => show(null),
       toggle: (i) => { if (explorable) show(current === i ? null : i); },
-    });
+    }, { simple: portrait() });
     ({ decor, centre, yearGs } = drawn);
     hits.splice(0, hits.length, ...drawn.hits);
 
