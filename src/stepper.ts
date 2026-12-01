@@ -21,6 +21,8 @@ const WHEEL_PX = 12;                   // distance a wheel/trackpad gesture need
 const SWIPE_PX = 40;
 
 let gliding = false;
+let glideEnd = 0;   // when the last glide ended (its last scroll events can arrive after it)
+let chaining = false; // an exit is playing and the page will carry on by itself
 const menuOpen = () => !(document.querySelector<HTMLElement>('#menu')?.hidden ?? true);
 
 function goTo(y: number, then?: () => void) {
@@ -28,13 +30,14 @@ function goTo(y: number, then?: () => void) {
   markBusy(GLIDE + 0.05);
   gsap.to(window, {
     scrollTo: { y, autoKill: false }, duration: GLIDE, ease: 'power2.inOut', overwrite: true,
-    onComplete: () => { gliding = false; then?.(); },
+    onComplete: () => { gliding = false; glideEnd = performance.now(); then?.(); },
   });
 }
 
 /** Waits until the step's animation has played, then runs `fn` */
 function whenIdle(fn: () => void) {
-  const check = () => (isBusy() ? window.setTimeout(check, 50) : fn());
+  chaining = true;
+  const check = () => (isBusy() ? window.setTimeout(check, 50) : (chaining = false, fn()));
   window.setTimeout(check, 60);
 }
 
@@ -102,15 +105,20 @@ export function startStepper() {
     if (e.key === 'End') { e.preventDefault(); goTo(getStops().at(-1)?.y ?? 0); }
   });
 
-  // Scrollbar drags and anchor jumps: settle on the nearest stop once the page rests
+  // Scrollbar drags and anchor jumps: settle on the nearest stop once the page rests.
+  // Never because of our own glides: their last scroll events can come after the glide
+  // ended, and settling then sent the page back from an exit, which carried on again,
+  // and back, in a loop (seen on busy machines).
   let idle = 0;
   window.addEventListener('scroll', () => {
-    if (gliding) return;
+    if (gliding || chaining || performance.now() - glideEnd < 400) return;
     clearTimeout(idle);
     idle = window.setTimeout(() => {
-      if (gliding || menuOpen()) return;
+      if (gliding || chaining || isBusy() || menuOpen()) return;
       const y = window.scrollY;
-      const stops = getStops().filter((s) => !s.pass).map((s) => s.y);
+      const all = getStops();
+      if (all.some((s) => Math.abs(s.y - y) <= 3)) return; // already on a stop (an exit included)
+      const stops = all.filter((s) => !s.pass).map((s) => s.y);
       const nearest = stops.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a), stops[0]);
       if (Math.abs(nearest - y) > 3) goTo(nearest);
     }, 220);

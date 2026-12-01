@@ -20,23 +20,23 @@
   --small: clamp(17px, min(2.43vw, 3.9vh), 35px);
   position: fixed; z-index: 70; inset: 0; background: #000; color: var(--menu-pale);
   display: grid; grid-template-columns: 57.3vw 1fr; /* 925 / 1440 */
+  grid-auto-rows: minmax(min-content, 1fr); /* both columns as tall as the longer one: Contact level with Dashboard */
   padding: 13.9vh 6.9vw 9.4vh;                       /* 125, 100 and 85 / 900 */
   overflow-y: auto;
 }
 .menu[hidden] { display: none; }
 .menu:focus { outline: none; }
 .menu a { color: inherit; text-decoration: none; }
-.menu__col { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; }
+.menu__col { display: flex; flex-direction: column; align-items: flex-start; }
 
-.menu__box, .menu__about {
+.menu__box {
   font: 900 var(--big) / 1.22 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: -0.01em;
 }
 .menu__box { display: block; min-width: 5.42em; padding: 0 0.26em; background: var(--menu-pale); color: var(--menu-black) !important; }
-.menu__box.is-current, .menu__about.is-current { background: var(--menu-red); color: var(--menu-black) !important; }
-.menu__about.is-current { padding: 0 0.26em; margin-left: -0.26em; }
+.menu__box.is-current { background: var(--menu-red); color: var(--menu-black) !important; }
 .menu__box:hover, .menu__box:focus-visible { background: #fff; }
 .menu__box.is-current:hover, .menu__box.is-current:focus-visible { background: var(--menu-red); }
-.menu__about:hover, .menu__about:focus-visible, .menu__chapters a:hover, .menu__chapters a:focus-visible {
+.menu__chapters a:hover, .menu__chapters a:focus-visible {
   text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.12em;
 }
 
@@ -56,18 +56,21 @@
 .menu__dashboard { margin-top: 1.1em; }
 
 .menu__col--side { justify-content: space-between; }
-.menu__foot { position: relative; margin-bottom: 0.9em; font-size: var(--big); }
-/* the tiger sits on the Contact box, its tail over it */
+.menu__about { width: max-content; }
+/* Contact on the same line as Dashboard */
+.menu__foot { position: relative; font-size: var(--big); --tigw: 4.9em; }
+/* the tiger sits on top of the whole Contact box (its paws, 1187 of 1392 down the drawing, on the
+   box's top edge), its tail hanging over the box's right end */
 .menu__tiger {
-  position: absolute; left: 2.3em; bottom: 0.2em; width: 5.2em; height: auto; pointer-events: none; z-index: 1;
+  position: absolute; left: 2.37em; width: var(--tigw); height: auto;
+  bottom: calc(1.22em - 0.1473 * var(--tigw) * 1392 / 1199); pointer-events: none; z-index: 1;
 }
 .menu__contact { position: relative; }
 
 @media (max-width: 700px) and (orientation: portrait) {
-  .menu { --big: 30px; --small: 19px; grid-template-columns: 1fr; align-content: start; padding: 80px 7vw 6vh; row-gap: 36px; }
+  .menu { --big: 30px; --small: 19px; grid-template-columns: 1fr; grid-auto-rows: auto; align-content: start; padding: 80px 7vw 6vh; row-gap: 36px; }
   .menu__col--side { gap: 18px; }
-  .menu__foot { margin: 96px 0 0; }
-  .menu__tiger { left: 4.2em; width: 3.4em; }
+  .menu__foot { margin: 120px 0 0; --tigw: 3.4em; }
   .menu-btn, .menu-close { width: 100px; height: 50px; }
   .menu-btn__label { top: 11px; font-size: 13px; }
 }

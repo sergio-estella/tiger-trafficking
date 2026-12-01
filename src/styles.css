@@ -147,10 +147,20 @@ button { font: inherit; color: inherit; }
 .tiger img { display: block; width: 100%; height: 100%; user-select: none; }
 
 /* ------------------------------------------------------------------ 101 */
+/* 105 · the tiger in three-quarter view, as in the frame (2207 × 1472 at x 421, y −19 on 1440 × 900),
+   darkened onto the red. On narrower screens it shrinks and moves left so its face stays whole. */
+.final__tiger {
+  --tw: min(153.3vw, 245.2vh);
+  position: absolute; width: var(--tw); aspect-ratio: 3 / 2;
+  left: min(29.24vw, calc(100vw - var(--tw) * 0.43));
+  top: calc(79.7vh - var(--tw) / 3);
+  mix-blend-mode: darken; pointer-events: none; opacity: 0; visibility: hidden;
+}
+.final__tiger img { display: block; width: 100%; height: 100%; }
 .final { position: absolute; inset: 0; pointer-events: none; }
 .final__content {
   /* sentence + controls flow together, so they can never overlap on short screens */
-  position: absolute; left: 21.5vw; right: 8vw; top: 50%; transform: translateY(-50%);
+  position: absolute; left: 22.9vw; right: 8vw; top: 50%; transform: translateY(-50%);
   display: flex; flex-direction: column; gap: clamp(20px, 5vh, 56px);
 }
 .final__sentence {
@@ -158,7 +168,8 @@ button { font: inherit; color: inherit; }
      A TIGER SHOULD / NEVER DIE FOR / SOMEONE ELSE’S / PROFIT. */
   margin: 0; max-width: 8.2em;
   /* 82 px at 1440×900 (storyboard: 100 px, −18 %); shrinks with width or height */
-  font-size: var(--display-size); line-height: 1.12;
+  /* frame 105: smaller (70 px in the frame), so the tiger shows */
+  font-size: calc(var(--display-size) * 0.85); line-height: 1.12;
   /* hidden by clipping only, so screen readers can always read it */
   clip-path: inset(0 100% 0 0);
 }
@@ -220,7 +231,8 @@ button { font: inherit; color: inherit; }
   .final__content { left: 5.5vw; right: 5.5vw; top: 72px; bottom: 6vh; transform: none; justify-content: center; }
   .final__controls { position: absolute; left: 0; right: 0; bottom: 0; }
   /* 66 px at 440 px wide (storyboard: 80 px, −18 %) */
-  .final__sentence { max-width: none; line-height: 0.92; }
+  .final__sentence { max-width: none; line-height: 0.92; font-size: var(--display-size); }
+  .final__tiger { display: none; } /* phones: the sentence alone */
   .final__controls { gap: 22px; }
 }
 
@@ -480,9 +492,10 @@ html, body { background: var(--pale); }
   .radar__legend li small { display: none; }
   .radar__axis { font-size: 12px; stroke-width: 4px; }
   .radar__group { font-size: 10px; }
-  .radar__notes { left: 6vw; right: 6vw; bottom: 3vh; flex-direction: column; gap: 6px; }
-  .radar__notes li { font-size: 11px; }
-  .radar__notes strong { font-size: 12px; }
+  /* the three readings side by side under the chart, in columns */
+  .radar__notes { left: 5vw; right: 5vw; bottom: 3vh; width: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start; }
+  .radar__notes li { font-size: 11px; align-content: start; }
+  .radar__notes strong { font-size: 12px; line-height: 1.2; margin-bottom: 3px; }
   .radar__years { display: none; }
 }
 

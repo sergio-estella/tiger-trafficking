@@ -59,11 +59,11 @@ export function buildYears(): HTMLElement {
         <h2 class="years__title display" id="years-title">Year by year</h2>
         <p class="years__lede">Seizures climbed from 58 in 2000 to a peak of 141 in 2019. Tigers seized peaked at 320 in 2016. Every chart below shares the same year positions.</p>
         <ul class="years__legend">
-          <li><span style="--c:${C.seizures}"></span>seizures in tiger range countries</li>
-          <li><span style="--c:${C.tigers}"></span>tigers seized in tiger range countries</li>
-          <li><span class="is-outside"></span>outside the tiger range</li>
-          <li><span style="--c:${C.dead}"></span>dead tigers</li>
-          <li><span class="is-hatch"></span>live tigers</li>
+          <li data-for="seizures"><span style="--c:${C.seizures}"></span>seizures in tiger range countries</li>
+          <li data-for="tigers"><span style="--c:${C.tigers}"></span>tigers seized in tiger range countries</li>
+          <li data-for="seizures tigers"><span class="is-outside"></span>outside the tiger range</li>
+          <li data-for="whole"><span style="--c:${C.dead}"></span>dead tigers</li>
+          <li data-for="whole"><span class="is-hatch"></span>live tigers</li>
         </ul>
       </header>
       <svg class="years__svg" aria-hidden="true"></svg>
@@ -288,6 +288,9 @@ export function buildYears(): HTMLElement {
       tl.to(wp, { i: 1, duration: 0.45 * D, ease: 'power2.out', onUpdate: renderWipe }, at + 0.5 * D);
     };
     for (const s of ORDER) gsap.set(layers[s], { opacity: 0 });
+    // the key: only the colours of the chart on screen stay lit, the others fade back
+    const keyItems = Array.from(head.querySelectorAll<HTMLElement>('.years__legend li'));
+    const keyFor = (k: StateKey) => (i: number) => (keyItems[i].dataset.for!.split(' ').includes(k) ? 1 : 0.22);
     tl = gsap.timeline({ paused: true });
     tl.addLabel('hidden')
       .fromTo(head, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 * D, ease: 'power2.out' }, 0)
@@ -296,6 +299,7 @@ export function buildYears(): HTMLElement {
       // 42: the bars come in from outside, in pieces, and the chart puts itself together
       .fromTo(fly, { p: 1, k: 3.2, z: 1 }, { p: 0, duration: 0.85 * D, ease: 'power3.out', onUpdate: renderFly, immediateRender: true }, 0.15 * D)
       .from(strip, { opacity: 0, y: 20, duration: 0.4 * D }, 1.0 * D)
+      .fromTo(keyItems, { opacity: 1 }, { opacity: keyFor('seizures'), duration: 0.25, ease: 'steps(2)' }, 0.6 * D)
       .addLabel('seizures');
     // 43: a circle closes over the chart; it opens on tigers seized
     tl.call(() => { state = 'tigers'; showTip(null); }, [], 'seizures+=0.01');
@@ -304,7 +308,8 @@ export function buildYears(): HTMLElement {
         .set(layers.seizures, { opacity: 0 }, at)
         .set(bs, { attr: toAttrs('tigers')('b') as unknown as gsap.AttrVars }, at)
         .set(ts, { attr: toAttrs('tigers')('t') as unknown as gsap.AttrVars }, at)
-        .set(layers.tigers, { opacity: 1 }, at);
+        .set(layers.tigers, { opacity: 1 }, at)
+        .to(keyItems, { opacity: keyFor('tigers'), duration: 0.25, ease: 'steps(2)' }, at);
     });
     tl.addLabel('tigers');
     // 44 → 46: again, onto seizures with whole animals
@@ -313,7 +318,8 @@ export function buildYears(): HTMLElement {
       t.set(layers.tigers, { opacity: 0 }, at)
         .set(bs, { attr: toAttrs('whole')('b') as unknown as gsap.AttrVars }, at)
         .set(ts, { attr: toAttrs('whole')('t') as unknown as gsap.AttrVars }, at)
-        .set(layers.whole, { opacity: 1 }, at);
+        .set(layers.whole, { opacity: 1 }, at)
+        .to(keyItems, { opacity: keyFor('whole'), duration: 0.25, ease: 'steps(2)' }, at);
     });
     tl.addLabel('whole')
       // 47 → 49: the camera rushes into the chart, faster and faster, until the bars have left the screen

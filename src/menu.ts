@@ -3,10 +3,11 @@
  * The black triangle top right opens a black panel over the page:
  *   left   STORY, its chapters, DASHBOARD
  *   right  ABOUT THE DATA, CONTACT, the sitting tiger
- * The page you are on is red (red box); in the story, an arrow marks the chapter you are in.
+ * Every item is a pale box; the page you are on is a red one; in the story, an arrow marks the chapter you are in.
  */
 import './menu.css';
-import tigerUrl from './assets/tiger-sitting.svg?url';
+import { mountTapa } from './tapa';
+import tigerUrl from './assets/tiger-sitting-tail.svg?url'; // its tail moves (SMIL, plays inside an <img>)
 
 export type Page = 'story' | 'dashboard' | 'about';
 
@@ -36,9 +37,9 @@ export function mountMenu(current: Page) {
         <a class="menu__box menu__dashboard${cur('dashboard')}" href="./dashboard.html">Dashboard</a>
       </div>
       <div class="menu__col menu__col--side">
-        <a class="menu__about${cur('about')}" href="./about.html">About the data</a>
+        <a class="menu__box menu__about${cur('about')}" href="./about.html">About the data</a>
         <div class="menu__foot">
-          <img class="menu__tiger" src="${tigerUrl}" alt="" width="1199" height="1312" />
+          <img class="menu__tiger" src="${tigerUrl}" alt="" width="1199" height="1392" />
           <a class="menu__box menu__contact" href="${story}#contact">Contact</a>
         </div>
       </div>
@@ -46,6 +47,7 @@ export function mountMenu(current: Page) {
     </div>`;
   document.body.prepend(...Array.from(wrap.children));
   wireMenu();
+  mountTapa();
 }
 
 /** The chapter the reader is in: the last chapter anchor above the middle of the screen */

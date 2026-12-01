@@ -49,7 +49,10 @@ export interface RadarOptions {
   yearLines?: boolean;
   /** Draw only this period's shape */
   only?: number;
+  /** Group names written along their arc (phones: beside it they ran off the screen) */
+  alongArcs?: boolean;
 }
+let arcIds = 0;
 export interface DrawnRadar { web: SVGGElement; yearLines: SVGPathElement[]; shapes: SVGGElement[]; groupArcs: SVGGElement }
 
 export function drawRadar(chart: SVGGElement, R: number, opts: RadarOptions = {}): DrawnRadar {
@@ -110,6 +113,20 @@ export function drawRadar(chart: SVGGElement, R: number, opts: RadarOptions = {}
     const large = a1 - a0 > Math.PI ? 1 : 0;
     groupArcs.append(svgEl('path', { d: `M${p0.join(',')}A${RA},${RA} 0 ${large} 1 ${p1.join(',')}`, stroke: gr.color, class: 'radar__arc', pathLength: 1 }));
     const am = (a0 + a1) / 2;
+    if (opts.alongArcs) {
+      // on a circle just outside the arc; the lower ones run the other way, so they read upright
+      const up = Math.cos(am) >= 0;
+      const rr = up ? RA + 7 : RA + 16;
+      const q0 = [Math.sin(a0) * rr, -Math.cos(a0) * rr], q1 = [Math.sin(a1) * rr, -Math.cos(a1) * rr];
+      const id = `radar-arc-${++arcIds}`;
+      groupArcs.append(svgEl('path', { id, fill: 'none', d: up ? `M${q0.join(',')}A${rr},${rr} 0 ${large} 1 ${q1.join(',')}` : `M${q1.join(',')}A${rr},${rr} 0 ${large} 0 ${q0.join(',')}` }));
+      const t = svgEl('text', { fill: gr.color, class: 'radar__group' });
+      const tp = svgEl('textPath', { href: `#${id}`, startOffset: '50%', 'text-anchor': 'middle' });
+      tp.textContent = gr.label;
+      t.append(tp);
+      groupArcs.append(t);
+      continue;
+    }
     const lr = RA + 18;
     const lx = Math.sin(am) * lr, ly = -Math.cos(am) * lr;
     const t = svgEl('text', { x: lx, y: ly, fill: gr.color, class: 'radar__group', 'text-anchor': lx > 4 ? 'start' : lx < -4 ? 'end' : 'middle' });

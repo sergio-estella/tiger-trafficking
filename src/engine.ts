@@ -140,9 +140,29 @@ function queueUpdate() {
   requestAnimationFrame(() => { queued = false; updateScenes(); });
 }
 
+/**
+ * Puts every scene back exactly on its current step. Scenes rebuild their timeline on
+ * resize (200 ms after it); a step playing then kept driving the old timeline, and the
+ * new one stayed half-way. Also after the page comes back from the back/forward cache.
+ */
+function resync() {
+  for (const s of scenes) {
+    s.tween?.kill();
+    s.tween = undefined;
+    s.tl.pause().seek(s.labels[s.index]);
+    redraw(s.tl);
+  }
+  busyUntil = 0;
+}
+
 export function startEngine() {
   // once per frame, not once per scroll event (several can arrive in one frame)
   window.addEventListener('scroll', queueUpdate, { passive: true });
-  window.addEventListener('resize', updateScenes);
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => { updateScenes(); resync(); }, 260); // after the scenes' rebuilds
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { updateScenes(); resync(); } });
   updateScenes();
 }

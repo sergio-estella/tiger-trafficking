@@ -431,7 +431,7 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
     const s = svgBox(S, S * (narrow() ? 0.92 : 0.86), 'radar');
     const g = svgEl('g', { transform: `translate(${S / 2} ${S * (narrow() ? 0.46 : 0.43)})` });
     s.append(g);
-    const d = drawRadar(g, R);
+    const d = drawRadar(g, R, { alongArcs: narrow() });
     big.replaceChildren(s);
     const yearOf = d.yearLines.map((p) => Number(p.getAttribute('data-year')));
     void yearOf;
@@ -571,20 +571,10 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
 
 // ================================================================== 10 · where the tiger still lives
 {
-  const { el, body } = section('map', 'Where the tiger still lives — and where it is gone', 'Wild tigers 2023 (Global Tiger Forum); seizures and tigers seized 2000 – June 2025 (TRAFFIC).');
+  const { el, body } = section('map', 'Where the tiger still lives — and where it is gone', 'Wild tigers: 2023 estimate (Global Tiger Forum). Seizures and tigers seized: January 2000 – June 2025 (TRAFFIC).');
+  // the story's map, its card and its legend (Map layers), as big as the page column allows
   body.innerHTML = `
     <div class="dash-map">
-      <aside class="dash-map__how">
-        <h3 class="display">How to read</h3>
-        <ul>
-          <li><i style="--c:#111"></i>tiger range, wild tigers left</li>
-          <li><i style="--c:var(--extinct-land)"></i>tiger range, extinct in the wild</li>
-          <li><i class="is-outside"></i>outside the tiger range</li>
-          <li><i class="is-dot" style="--c:#24520f"></i>wild tigers 2023 (area ∝ number)</li>
-        </ul>
-        <h3 class="display">Hover or tap</h3>
-        <p>a country to see its figures in the card.</p>
-      </aside>
       <div class="map dash-map__map">
         <div class="map__pan" tabindex="-1"></div>
         <div class="map-panel">
@@ -593,7 +583,21 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
             <h3 class="map-card__title">INDIA</h3>
             <div class="map-card__body"></div>
           </aside>
-          <aside class="map-legend" hidden><button class="map-legend__toggle" type="button"></button></aside>
+          <aside class="map-legend" aria-label="Map layers">
+            <button class="map-legend__toggle" type="button" aria-expanded="false">
+              <span>Map layers</span>
+              <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 13L12 2l11 11" /></svg>
+            </button>
+            <h3 class="map-legend__title">Map layers</h3>
+            <ul class="map-legend__list">
+              <li><span class="sw sw--wild"></span>Tiger range country with wild tigers in the 2023 estimate</li>
+              <li><span class="sw sw--extinct"></span>Tiger range country with 0 wild tigers in the 2023 estimate (extinct in the wild)</li>
+              <li><span class="sw sw--outside"></span>Outside the tiger range</li>
+              <li><span class="sw sw--circle"></span>Wild tigers, 2023 (Global Tiger Forum) — circle area ∝ number</li>
+              <li><span class="sw sw--none"></span>No wild tigers left (2023)</li>
+            </ul>
+            <p class="map-legend__note">Hover or tap a country to see its figures in the card.</p>
+          </aside>
         </div>
       </div>
     </div>

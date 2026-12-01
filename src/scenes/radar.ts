@@ -69,7 +69,7 @@ export function buildRadar(): HTMLElement {
     chart = svgEl('g');
     svg.append(chart);
 
-    ({ web, yearLines, shapes, groupArcs } = drawRadar(chart, R));
+    ({ web, yearLines, shapes, groupArcs } = drawRadar(chart, R, { alongArcs: portrait() }));
     renderGrow();
     renderZoom();
     renderIris();

@@ -23,6 +23,7 @@ import { markBusy, registerStops } from './engine';
 // longer animated, and an <img> is far cheaper to move and resize than a live SVG with clip paths.
 import frontalUrl from './assets/tigers/tigre-frontal-capas.svg?url';
 import profileUrl from './assets/tigers/tigre-perfil-capas.svg?url';
+import endTigerUrl from './assets/tigers/tigre-escorzo.svg?url';
 
 const MAP_IN_VH = 0.9;     // the chapter text has scrolled out (92_C): the map fades in
 const MAP_HOLD_VH = 1.5;   // scroll length of the explorable map before the trigger
@@ -56,6 +57,8 @@ export function createClosing(section: HTMLElement): ClosingApi {
   const profileEl = stage.querySelector<HTMLElement>('.tiger--profile')!;
   const sentence = stage.querySelector<HTMLElement>('.final__sentence')!;
   const controls = stage.querySelectorAll<HTMLElement>('.final__controls');
+  const endTiger = stage.querySelector<HTMLElement>('.final__tiger')!;
+  endTiger.innerHTML = `<img src="${endTigerUrl}" alt="" draggable="false" />`;
   const chapterNumber = stage.querySelector<HTMLElement>('.chapter__number')!;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,7 +99,7 @@ export function createClosing(section: HTMLElement): ClosingApi {
   function build() {
     const progress = tl ? tl.progress() : 0;
     tl?.kill();
-    gsap.set(controls, { autoAlpha: 0 });
+    gsap.set([controls, endTiger], { autoAlpha: 0 });
     const t = (tl = gsap.timeline({
       paused: true,
       onComplete: () => { state = 'done'; },
@@ -108,7 +111,8 @@ export function createClosing(section: HTMLElement): ClosingApi {
       t.to(hint, { autoAlpha: 0, duration: 0.2 }, 0)
         .fromTo(cover, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'none' }, 0)
         .to(sentence, { opacity: 1, duration: 0.5, ease: 'none' }, 0.5)
-        .to(controls, { autoAlpha: 1, duration: 0.4 }, 1.0);
+        .to(controls, { autoAlpha: 1, duration: 0.4 }, 1.0)
+        .to(endTiger, { autoAlpha: 1, duration: 0.4 }, 1.0);
       t.progress(progress);
       return;
     }
@@ -290,6 +294,8 @@ export function createClosing(section: HTMLElement): ClosingApi {
 
     t.to(jumpClock, { t: PROFILE_DUR, duration: PROFILE_DUR, ease: 'none', onUpdate: renderProfile }, PROFILE_START)
       .set(profileEl, { autoAlpha: 0 }, PROFILE_START + PROFILE_DUR)
+      // 105 · the tiger comes in from the right, in three drawings, behind the sentence
+      .fromTo(endTiger, { autoAlpha: 0, x: vw() * 0.12 }, { autoAlpha: 1, x: 0, duration: 0.25, ease: 'steps(3)' }, PROFILE_START + PROFILE_DUR - 0.1)
       // 104 · controls ~0.3 s after the sentence is complete
       .to(controls, { autoAlpha: 1, duration: 0.3, ease: 'power1.out' }, PROFILE_START + PROFILE_DUR + 0.3);
 
