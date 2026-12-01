@@ -1,5 +1,5 @@
-/* Menu (frame MENU): the same button and panel on the story, the dashboard and About the data */
-:root { --menu-pale: #f7ffae; --menu-black: #111111; }
+/* Menu (frame MENU_NEW, 1440 × 900): the same button and panel on every page */
+:root { --menu-pale: #f7ffae; --menu-black: #111111; --menu-red: #f52021; }
 .menu-btn, .menu-close {
   position: fixed; z-index: 60; top: 0; right: 0; width: 134px; height: 67px;
   padding: 0; background: none; border: 0; cursor: pointer;
@@ -14,30 +14,60 @@
 .menu-close .menu-btn__label { color: var(--menu-black); }
 .menu-btn:focus-visible, .menu-close:focus-visible { outline: 2px solid var(--menu-pale); outline-offset: -6px; }
 
+/* sizes follow the frame: 50 px boxes, 35 px chapters at 1440 × 900 */
 .menu {
-  position: fixed; z-index: 70; inset: 0; background: var(--menu-black); color: var(--menu-pale);
-  display: grid; grid-template-columns: 1.6fr 1fr; gap: 4vw; align-content: center;
-  padding: 8vh 6vw;
+  --big: clamp(28px, min(3.47vw, 5.55vh), 50px);
+  --small: clamp(17px, min(2.43vw, 3.9vh), 35px);
+  position: fixed; z-index: 70; inset: 0; background: #000; color: var(--menu-pale);
+  display: grid; grid-template-columns: 57.3vw 1fr; /* 925 / 1440 */
+  padding: 13.9vh 6.9vw 9.4vh;                       /* 125, 100 and 85 / 900 */
+  overflow-y: auto;
 }
 .menu[hidden] { display: none; }
+.menu:focus { outline: none; }
 .menu a { color: inherit; text-decoration: none; }
-.menu a:hover, .menu a:focus-visible { text-decoration: underline; text-underline-offset: 6px; }
-.menu__chapters ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35em; font-size: clamp(26px, min(3.5vw, 5.5vh), 50px); }
-.menu__chapters a { font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; }
-.menu__num { display: inline-block; width: 2.4em; font-weight: 400; font-stretch: 100%; }
-.menu__side { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6em; font-size: clamp(26px, min(3.5vw, 5.5vh), 50px); }
-.menu__about, .menu__dashboard { font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; }
-.menu__dashboard { background: var(--menu-pale); color: var(--menu-black) !important; padding: 0 0.15em; }
-.menu__tiger { position: absolute; right: 1.5vw; bottom: 11vh; width: clamp(110px, 16vw, 235px); height: auto; pointer-events: none; }
-.menu__contact { margin-top: auto; font: 400 clamp(14px, 2vw, 30px) var(--display); }
+.menu__col { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; }
 
-/* dashboard and About the data: no chapter list, one column of pages */
-.menu--pages { grid-template-columns: 1fr; }
+.menu__box, .menu__about {
+  font: 900 var(--big) / 1.22 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: -0.01em;
+}
+.menu__box { display: block; min-width: 5.42em; padding: 0 0.26em; background: var(--menu-pale); color: var(--menu-black) !important; }
+.menu__box.is-current, .menu__about.is-current { background: var(--menu-red); color: var(--menu-black) !important; }
+.menu__about.is-current { padding: 0 0.26em; margin-left: -0.26em; }
+.menu__box:hover, .menu__box:focus-visible { background: #fff; }
+.menu__box.is-current:hover, .menu__box.is-current:focus-visible { background: var(--menu-red); }
+.menu__about:hover, .menu__about:focus-visible, .menu__chapters a:hover, .menu__chapters a:focus-visible {
+  text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.12em;
+}
+
+.menu__chapters { font-size: var(--small); margin: 0.75em 0 auto; }
+.menu__chapters ol { list-style: none; margin: 0; padding: 0 0 0 1.43em; }
+.menu__chapters li { line-height: 1.63; margin: 0; }
+.menu__chapters a {
+  position: relative; display: inline-block;
+  font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: -0.01em;
+}
+.menu__num { display: inline-block; width: 2.06em; font-weight: 400; font-stretch: 100%; letter-spacing: 0; }
+/* the chapter you are in: a triangle in front of its number */
+.menu__chapters a.is-here::before {
+  content: ''; position: absolute; left: -1.43em; top: 50%; width: 0.57em; height: 0.69em; transform: translateY(-50%);
+  background: var(--menu-pale); clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.menu__dashboard { margin-top: 1.1em; }
+
+.menu__col--side { justify-content: space-between; }
+.menu__foot { position: relative; margin-bottom: 0.9em; font-size: var(--big); }
+/* the tiger sits on the Contact box, its tail over it */
+.menu__tiger {
+  position: absolute; left: 2.3em; bottom: 0.2em; width: 5.2em; height: auto; pointer-events: none; z-index: 1;
+}
+.menu__contact { position: relative; }
 
 @media (max-width: 700px) and (orientation: portrait) {
-  .menu { grid-template-columns: 1fr; align-content: start; padding: 90px 7vw 7vh; gap: 40px; }
-  .menu__contact { margin-top: 12px; }
-  .menu__tiger { width: 110px; bottom: 4vh; right: 4vw; }
+  .menu { --big: 30px; --small: 19px; grid-template-columns: 1fr; align-content: start; padding: 80px 7vw 6vh; row-gap: 36px; }
+  .menu__col--side { gap: 18px; }
+  .menu__foot { margin: 96px 0 0; }
+  .menu__tiger { left: 4.2em; width: 3.4em; }
   .menu-btn, .menu-close { width: 100px; height: 50px; }
   .menu-btn__label { top: 11px; font-size: 13px; }
 }

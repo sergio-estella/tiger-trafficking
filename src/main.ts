@@ -10,7 +10,10 @@ import { buildStory } from './story';
 import { startStepper } from './stepper';
 import { getStops, isBusy } from './engine';
 import { createClosing } from './closing';
-import { wireMenu } from './menu';
+import { mountMenu } from './menu';
+
+// Menu first: the intro fades its button in
+mountMenu('story');
 
 const closingSection = document.querySelector<HTMLElement>('#closing')!;
 // Intro, chapter openers and chart placeholders go before the closing (it measures its offset)
@@ -24,8 +27,6 @@ startStepper();
 // Mobile: start with the map centred, so countries on both sides stay in view
 requestAnimationFrame(() => map.center());
 
-// Menu (frame MENU): opens over everything; chapter links close it and jump
-wireMenu();
 
 // Decode every picture of the story ahead of time, while the reader is still on the
 // title: otherwise the first frame that shows one (the shot tiger, the parts, the man in

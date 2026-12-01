@@ -75,17 +75,20 @@ export function buildSeizures(): HTMLElement {
   let explorable = false;
   let hex: Hexmap;
   // ---------------------------------------------------------------- blood
-  // As drawn in 87–91: long angular drops (a needle tail on top, a faceted bulb below)
-  // fall through the page, few at first and then more and more, while the red rises
-  // from the bottom with a jagged edge; drops that reach it sink in and leave spikes.
-  // The first drops are big and slow (one, then another); later ones come smaller, faster, more often.
-  type Drop = { el: SVGPathElement; x: number; w: number; len: number; t0: number; v: number; g: number; drip: number };
+  // As drawn in 87–91: long angular drops (a needle tail on top, a faceted bulb below).
+  // Few, and spread out: one drop swells at the top edge, hangs, lets go; then a second;
+  // then the rest in a steady beat (pum, pum, pum). Each one falls under gravity, getting
+  // longer as it speeds up, while the red rises from the bottom; drops that reach it sink in.
+  type Drop = { el: SVGPathElement; x: number; w: number; len: number; t0: number; drip: number };
   let drops: Drop[] = [];
   let flood: SVGPathElement;
-  const N = 26;
-  const T_RAIN = 2.7;   // the last drop starts falling here
-  const T_FLOOD = [1.3, 3.4] as const;
-  const T_END = 3.5;
+  // start times (s): one … another … then the beat
+  const STARTS = [0, 0.95, 1.7, 2.05, 2.4, 2.75, 3.1];
+  const XS = [0.5, 0.28, 0.7, 0.16, 0.56, 0.84, 0.38]; // across the page, never two close in a row
+  const N = STARTS.length;
+  const T_FLOOD = [2.2, 3.9] as const;
+  const T_END = 4.0;
+  const GRAV = 2.6; // screen heights / s² — a drop crosses the page in about 0.9 s
   const dropD = (w: number, L: number) => {
     const h = w / 2;
     return `M0,0 L${h * 0.22},${L * 0.45} L${h * 0.62},${L * 0.72} L${h},${L * 0.86} L${h * 0.55},${L} L${-h * 0.55},${L} L${-h},${L * 0.86} L${-h * 0.62},${L * 0.72} L${-h * 0.22},${L * 0.45}Z`;
@@ -99,18 +102,15 @@ export function buildSeizures(): HTMLElement {
     blood.setAttribute('viewBox', `0 0 ${W} ${H}`);
     drops = [];
     for (let i = 0; i < N; i++) {
-      const k = i / (N - 1);                              // 0 = first drop … 1 = last
-      const w = (150 - 105 * Math.sqrt(k) + rnd(i, 1) * 30) * u;
-      const len = w * (3.6 + rnd(i, 2) * 2.5);
+      const w = (118 - i * 7 + rnd(i, 1) * 14) * u;
+      const len = w * (3.8 + rnd(i, 2) * 1.2);
       const el = svgEl('path', { d: dropD(w, len), class: 'seizures__drop' });
       blood.append(el);
       drops.push({
         el, w, len,
-        x: i === 0 ? W * 0.5 : W * (0.05 + 0.9 * rnd(i, 3)),
-        t0: T_RAIN * Math.pow(i / N, 0.45),         // far apart first, then closer and closer
-        v: H * (0.12 + 0.9 * k + rnd(i, 4) * 0.3),  // px / s when it lets go: slow at first
-        g: H * (0.35 + 2.0 * k),                    // and it gathers speed slowly too
-        drip: 0.4 - 0.28 * k,                       // the big ones hang on the edge a while
+        x: W * XS[i],
+        t0: STARTS[i],
+        drip: i === 0 ? 0.55 : i === 1 ? 0.35 : 0.12, // the first ones hang on the edge a while
       });
     }
     flood = svgEl('path', { class: 'seizures__drop' });
@@ -129,12 +129,16 @@ export function buildSeizures(): HTMLElement {
     for (const d of drops) {
       const a = t - d.t0;
       if (a < 0) { d.el.style.visibility = 'hidden'; continue; }
-      // it swells at the top edge for a moment (the drip), then lets go and falls faster and faster
+      // it swells out of the top edge (the drip), lets go, and falls faster and faster,
+      // stretching with its speed; a little squash when it lets go
       const swell = Math.min(1, a / d.drip);
       const fall = Math.max(0, a - d.drip);
-      const y = -d.len + d.len * 0.45 * swell + d.v * fall + 0.5 * d.g * fall * fall;
+      const y = -d.len + d.len * 0.5 * swell * swell + 0.5 * GRAV * H * fall * fall;
+      const speed = GRAV * fall;                                   // screen heights / s
+      const sy = fall > 0 ? 1 + Math.min(0.55, speed * 0.22) : 0.92 + 0.08 * swell;
+      const sx = fall > 0 ? 1 / Math.sqrt(sy) : 1;
       d.el.style.visibility = y > H ? 'hidden' : 'visible';
-      d.el.setAttribute('transform', `translate(${d.x.toFixed(1)} ${y.toFixed(1)})`);
+      d.el.setAttribute('transform', `translate(${d.x.toFixed(1)} ${y.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`);
     }
     const top = floodTop(t);
     if (top >= H) { flood.setAttribute('d', ''); return; }

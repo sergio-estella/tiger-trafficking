@@ -544,7 +544,8 @@ html, body { background: var(--pale); }
 .seizures__hex.is-on .seizures__hex-line { stroke-width: 4; }
 .seizures__wild { fill: #24520f; }
 .seizures__wild--none { fill: none; stroke: #24520f; stroke-width: 1.2; stroke-dasharray: 2.5 2; }
-.seizures__name, .seizures__n { font: 700 10.5px var(--body); fill: #111; }
+.seizures__name, .seizures__n { font: 700 10.5px var(--body); fill: #111; paint-order: stroke; stroke: #ffdd03; stroke-width: 3px; stroke-linejoin: round; }
+.seizures__hex-fill.is-zero ~ .seizures__name, .seizures__hex-fill.is-zero ~ .seizures__n { stroke: none; }
 .seizures__w { font: 400 10px var(--body); fill: #111; }
 .seizures__tag rect { fill: #ffdd03; stroke: #111; stroke-width: 1.2; }
 .seizures__tag text { font: 700 14px var(--body); fill: #111; }

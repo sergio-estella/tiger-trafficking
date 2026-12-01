@@ -140,6 +140,10 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
 }
 
 
+  // Screens: the hexagons a third bigger than in frame 86 (they read too small there), around
+  // the middle of the cluster; phones keep 86_mobile's own sizes
+  const S = mobile ? 1 : 1.35;
+  const at = (p: [number, number]): [number, number] => (mobile ? p : [700 + S * (p[0] - 679), 520 + S * (p[1] - 567)]);
   const defs = svgEl('defs');
   defs.innerHTML = `<pattern id="seiz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f6dd3c"/><line x1="0" y1="0" x2="0" y2="6" stroke="#5a4a10" stroke-width="1.6"/></pattern>`;
   root.append(defs);
@@ -155,9 +159,9 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   if (!mobile) range.forEach((c, ci) => {
     c.byYear.forEach((n, y) => {
       if (!n) return;
-      const [hx, hy] = c.pos;
+      const [hx, hy] = at(c.pos);
       const x0 = tagX(y), y0 = tagY + 13;
-      const x1 = hx, y1 = hy - 50;
+      const x1 = hx, y1 = hy - 50 * S;
       const d = `M${x0},${y0} C${x0},${y0 + 260} ${x1},${y1 - 240} ${x1},${y1}`;
       const el = svgEl('path', { d, stroke: c.thread, 'stroke-width': Math.max(0.8, n * 0.36), class: 'seizures__thread', pathLength: 1 });
       tg.append(el);
@@ -190,7 +194,8 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
 
   // hexagons
   hexGs = range.map((c, ci) => {
-    const g = svgEl('g', { class: 'seizures__hex', transform: `translate(${c.pos[0]} ${c.pos[1]})`, tabindex: 0, role: 'button', 'aria-label': `${c.name}: ${c.seizures} seizures` });
+    const [px, py] = at(c.pos);
+    const g = svgEl('g', { class: 'seizures__hex', transform: `translate(${px} ${py}) scale(${S})`, tabindex: 0, role: 'button', 'aria-label': `${c.name}: ${c.seizures} seizures` });
     const inner = svgEl('g', { class: 'seizures__hex-in' });
     const clip = svgEl('clipPath', { id: `seiz-clip-${ci}` });
     clip.append(svgEl('path', { d: hexPath(49) }));
@@ -202,15 +207,15 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
       inner.append(svgEl('rect', { x: -50, y: 49 - h, width: 100, height: h, fill: 'url(#seiz-hatch)', 'clip-path': `url(#seiz-clip-${ci})` }));
     }
     inner.append(svgEl('path', { d: hexPath(49), class: 'seizures__hex-line', stroke: c.outline }));
-    if (c.wild > 0) inner.append(svgEl('circle', { cx: 0, cy: 0, r: Math.max(2.5, 22 * Math.sqrt(c.wild / maxWild)), class: 'seizures__wild' }));
+    if (c.wild > 0) inner.append(svgEl('circle', { cx: 0, cy: 0, r: Math.max(2.5, 19 * Math.sqrt(c.wild / maxWild)), class: 'seizures__wild' }));
     else inner.append(svgEl('circle', { cx: 0, cy: 0, r: 5, class: 'seizures__wild seizures__wild--none' }));
-    const name = svgEl('text', { x: 0, y: -28, 'text-anchor': 'middle', class: 'seizures__name' });
+    const name = svgEl('text', { x: 0, y: -23, 'text-anchor': 'middle', class: 'seizures__name' });
     name.textContent = c.name;
-    const n = svgEl('text', { x: 0, y: 27, 'text-anchor': 'middle', class: 'seizures__n' });
+    const n = svgEl('text', { x: 0, y: 31, 'text-anchor': 'middle', class: 'seizures__n' });
     n.textContent = `${c.seizures} seizures`;
-    const w = svgEl('text', { x: 0, y: 37, 'text-anchor': 'middle', class: 'seizures__w' });
-    w.textContent = c.whole == null ? '—' : `${c.whole}% whole`;
-    inner.append(name, n, w);
+    // the share of whole animals is the hatching (its figure is in the card): two lines only, so
+    // the labels of neighbouring hexagons never run into each other
+    inner.append(name, n);
     g.append(inner);
     root.append(g);
     bind(g, { country: ci });
@@ -239,11 +244,11 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
 
   // notes
   notes = svgEl('g', { class: 'seizures__notes' });
-  notes.innerHTML = `<text x="448" y="607" class="seizures__note" fill="#e2560c">India: the biggest circle</text>
-    <text x="448" y="623" class="seizures__note" fill="#e2560c">and the thickest thread</text>
-    <polyline points="893,532 930,572" class="seizures__leader"/>
-    <text x="935" y="581" class="seizures__note" fill="#9e220a">Viet Nam: 55 seizures, 57% whole</text>
-    <text x="935" y="597" class="seizures__note" fill="#9e220a">animals… and no wild tigers</text>`;
+  notes.innerHTML = `<text x="395" y="566" class="seizures__note" fill="#e2560c">India: the biggest circle</text>
+    <text x="395" y="582" class="seizures__note" fill="#e2560c">and the thickest thread</text>
+    <polyline points="991,474 1030,514" class="seizures__leader"/>
+    <text x="1035" y="523" class="seizures__note" fill="#9e220a">Viet Nam: 55 seizures, 57% whole</text>
+    <text x="1035" y="539" class="seizures__note" fill="#9e220a">animals… and no wild tigers</text>`;
   root.append(notes);
 
   // outside the tiger range
@@ -263,7 +268,7 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
     return g;
   });
   root.append(og);
-  const foot = svgEl('text', { x: 222, y: 842, class: 'seizures__foot' });
+  const foot = svgEl('text', { x: 222, y: mobile ? 842 : 866, class: 'seizures__foot' });
   foot.textContent = '2025 = January–June. Positions are approximate, not a map to scale. Bhutan and Myanmar: no seizures 2020–25.';
   root.append(foot);
 

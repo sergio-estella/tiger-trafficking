@@ -51,6 +51,8 @@ export function createClosing(section: HTMLElement): ClosingApi {
   const frontalEl = stage.querySelector<HTMLElement>('.tiger--frontal')!;
   const burstEl = stage.querySelector<HTMLElement>('.burst')!;
   const fxEl = stage.querySelector<HTMLElement>('.fx')!;
+  /** The little stars, shards and dots that fly out of the burst (kept, switched off) */
+  const SHOW_DEBRIS = false;
   const profileEl = stage.querySelector<HTMLElement>('.tiger--profile')!;
   const sentence = stage.querySelector<HTMLElement>('.final__sentence')!;
   const controls = stage.querySelectorAll<HTMLElement>('.final__controls');
@@ -173,7 +175,8 @@ export function createClosing(section: HTMLElement): ClosingApi {
     // Debris that pops out of the burst: stars, shards and dots (frame-space origin = burst in 94)
     fxEl.innerHTML = '';
     const ORIGIN = { x: 720, y: 450 };
-    const DEBRIS = 48;
+    // Off for now (Dec 1): only the burst and the tiger. Set back to 48 to bring the stars, shards and dots back.
+    const DEBRIS = SHOW_DEBRIS ? 48 : 0;
     const debris = Array.from({ length: DEBRIS }, (_, i) => {
       const kind = i % 3 === 0 ? 'dot' : i % 3 === 1 ? 'star' : 'shard';
       const node = document.createElement('span');
