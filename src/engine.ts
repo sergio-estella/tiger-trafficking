@@ -89,10 +89,35 @@ export function updateScenes() {
       redraw(s.tl);
     }
     else {
-      s.tween = s.tl.tweenTo(s.labels[index], { ease: 'none' });
+      s.tween = playTo(s.tl, s.labels[index]);
       markBusy(s.tween.duration());
     }
   }
+}
+
+/**
+ * Plays a scene's timeline to a label ON TWOS: the timeline only moves every 1/12 s
+ * (the comic's drawing rate), so the page is restyled, repainted and re-rasterised 12
+ * times a second instead of 60. Big vectors being zoomed (the burst, the bars, the
+ * silhouette) cost a full redraw per frame; on slower machines 60 of those a second
+ * were dropped unevenly and the animation stuttered. Steps land on whole drawings
+ * from the start of the step, and the first drawing changes at once (no lag on the gesture).
+ */
+const DRAWINGS = 12;
+function playTo(tl: gsap.core.Timeline, label: string): gsap.core.Tween {
+  const from = tl.time(), to = tl.labels[label] ?? 0;
+  const dir = Math.sign(to - from);
+  const clock = { t: from };
+  let shown = from;
+  return gsap.to(clock, {
+    t: to, duration: Math.abs(to - from), ease: 'none',
+    onUpdate: () => {
+      const n = Math.ceil(Math.abs(clock.t - from) * DRAWINGS - 1e-6);
+      const q = dir >= 0 ? Math.min(to, from + n / DRAWINGS) : Math.max(to, from - n / DRAWINGS);
+      if (q !== shown) { shown = q; tl.pause().time(q, false); }
+    },
+    onComplete: () => { if (shown !== to) tl.pause().time(to, false); },
+  });
 }
 
 /**
@@ -108,8 +133,16 @@ function redraw(tl: gsap.core.Timeline) {
   }
 }
 
+let queued = false;
+function queueUpdate() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; updateScenes(); });
+}
+
 export function startEngine() {
-  window.addEventListener('scroll', updateScenes, { passive: true });
+  // once per frame, not once per scroll event (several can arrive in one frame)
+  window.addEventListener('scroll', queueUpdate, { passive: true });
   window.addEventListener('resize', updateScenes);
   updateScenes();
 }

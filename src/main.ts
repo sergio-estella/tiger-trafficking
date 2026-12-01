@@ -27,5 +27,19 @@ requestAnimationFrame(() => map.center());
 // Menu (frame MENU): opens over everything; chapter links close it and jump
 wireMenu();
 
+// Decode every picture of the story ahead of time, while the reader is still on the
+// title: otherwise the first frame that shows one (the shot tiger, the parts, the man in
+// jail) waits for the decode and the animation hitches there.
+window.addEventListener('load', () => {
+  const urls = new Set<string>();
+  document.querySelectorAll<HTMLImageElement>('img').forEach((i) => urls.add(i.currentSrc || i.src));
+  document.querySelectorAll<HTMLElement>('[style*="background-image"]').forEach((e) => {
+    const m = e.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);
+    if (m) urls.add(m[1]);
+  });
+  const warm = () => urls.forEach((u) => { const im = new Image(); im.src = u; im.decode().catch(() => {}); });
+  ('requestIdleCallback' in window ? window.requestIdleCallback : (f: () => void) => setTimeout(f, 300))(warm);
+});
+
 // ?debug exposes the step model to automated checks
 if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __busy: isBusy, __stops: () => getStops().map((s) => s.y) });
