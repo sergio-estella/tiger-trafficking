@@ -7,9 +7,12 @@ import { startStepper } from './stepper';
 import { getStops, isBusy } from './engine';
 import { createClosing } from './closing';
 import { mountMenu } from './menu';
+import { mountAudioBar } from './sound';
 
 // Menu first: the intro fades its button in
 mountMenu('story');
+// The black bar along the bottom with Audio on/off (off at first)
+mountAudioBar();
 
 const closingSection = document.querySelector<HTMLElement>('#closing')!;
 // Intro, chapter openers and chart placeholders go before the closing (it measures its offset)

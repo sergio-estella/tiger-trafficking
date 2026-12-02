@@ -294,12 +294,12 @@ function buildIntro(): HTMLElement {
     .fromTo(shot, { y: -tigerW() * 0.12, rotation: -6, scaleX: -1 }, { y: 0, rotation: 0, scaleX: -1, duration: 0.25 * D, ease: 'steps(3)', transformOrigin: '50% 100%' }, `walk+=${0.2 * D}`)
     .to(second, { autoAlpha: 0.25, duration: 0.5 * D }, `walk+=${0.3 * D}`)
     // it stays at its first size a moment, then zooms in until the ink covers the whole screen
-    // (solid ink, the same black as the cover: it never goes see-through on the way)
+    // (solid red ink, the same red as the cover: it never goes see-through on the way)
     .fromTo(grow, { p: 0 }, { p: 1, duration: 0.55 * D, ease: 'power2.in', onUpdate: renderSplash }, `walk+=${0.75 * D}`)
-    // only once the ink covers the whole screen: the flat black takes over, unseen
+    // only once the ink covers the whole screen: the flat red takes over, unseen
     .set(black, { autoAlpha: 1 }, `walk+=${1.32 * D}`)
     .set([walker, splash, second, number], { autoAlpha: 0 }, `walk+=${1.35 * D}`)
-    // then the black fades out, slow at first (ease-in), to the empty page (15)
+    // then the red fades out, slow at first (ease-in), to the empty page (15)
     .fromTo(black, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.7 * D, ease: 'power2.in', immediateRender: false }, `walk+=${1.5 * D}`)
     .addLabel('gone');
 

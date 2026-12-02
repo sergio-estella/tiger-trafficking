@@ -213,7 +213,7 @@ button { font: inherit; color: inherit; }
   .map-card__close svg { width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 2; }
 
   .map-legend {
-    position: absolute; top: auto; bottom: 0; left: 0; right: 0; width: auto; border: 0;
+    position: absolute; top: auto; bottom: var(--audio-bar, 0px); left: 0; right: 0; width: auto; border: 0;
     padding: 0 20px; max-height: 64px; overflow: hidden; transition: max-height 0.35s ease;
   }
   .map-legend.is-open { max-height: 70vh; padding-bottom: 20px; }
@@ -226,7 +226,7 @@ button { font: inherit; color: inherit; }
   .map-legend.is-open .map-legend__toggle svg { transform: rotate(180deg); }
   .map-legend__title { display: none; }
 
-  .hint { bottom: 84px; }
+  .hint { bottom: calc(84px + var(--audio-bar, 0px)); }
 
   .final__content { left: 5.5vw; right: 5.5vw; top: 72px; bottom: 6vh; transform: none; justify-content: center; }
   .final__controls { position: absolute; left: 0; right: 0; bottom: 0; }
@@ -301,7 +301,7 @@ html, body { background: var(--pale); }
 /* The shot tiger (lying down, 2172×724) sits on the same ground line as the walking one */
 .walker .walker__shot { inset: auto; left: -6%; bottom: 0; width: 112%; transform: scaleX(-1); } /* mirrored: it falls facing the way it walked */
 .walker__rig, .walker__rig svg { position: absolute; inset: 0; width: 100%; height: auto; display: block; }
-.intro__black { position: absolute; inset: 0; background: #111; visibility: hidden; opacity: 0; pointer-events: none; }
+.intro__black { position: absolute; inset: 0; background: var(--red); visibility: hidden; opacity: 0; pointer-events: none; }
 .splash { position: absolute; top: 0; left: 0; transform-origin: 50% 50%; }
 
 /* ================================================================== 02 · One face per year (frames 22–28) */
@@ -602,3 +602,22 @@ html, body { background: var(--pale); }
 /* The step model (src/stepper.ts) turns each swipe into one step: the browser does not
    pan the page by itself (horizontal pans and pinch-zoom stay native). The open menu scrolls. */
 html.is-stepped:not(:has(#menu:not([hidden]))) { touch-action: pan-x pinch-zoom; }
+
+/* Audio bar (on trial): 20 px of black along the bottom of the story, over the pages
+   and under the menu; Audio on/off on the right, its icon drawn like Play again / Share */
+:root { --audio-bar: 20px; }
+.audio-bar {
+  position: fixed; z-index: 58; left: 0; right: 0; bottom: 0; height: var(--audio-bar);
+  display: flex; justify-content: flex-end; align-items: center; padding: 0 16px;
+  background: #000;
+}
+.audio-bar__btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 100%;
+  padding: 0; background: none; border: 0; cursor: pointer; color: var(--pale);
+  font: 900 11px/1 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.02em;
+}
+.audio-bar__btn svg { width: 13px; height: 12px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.audio-bar__btn:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.audio-bar__btn:focus-visible { outline: 2px solid var(--pale); outline-offset: 2px; }
+/* what sat on the bottom edge sits on the bar now */
+.intro__hint { bottom: var(--audio-bar); }
