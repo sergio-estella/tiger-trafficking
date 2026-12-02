@@ -37,8 +37,6 @@ export function markBusy(seconds: number) {
   busyUntil = Math.max(busyUntil, performance.now() + seconds * 1000);
 }
 export const isBusy = () => performance.now() < busyUntil;
-/** Seconds until the step playing now ends */
-export const busyLeft = () => Math.max(0, busyUntil - performance.now()) / 1000;
 
 // ------------------------------------------------------------------ stops
 // Scroll positions where the page rests: one per scene step, plus the ones other

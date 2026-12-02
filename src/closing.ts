@@ -59,6 +59,11 @@ export function createClosing(section: HTMLElement): ClosingApi {
   const controls = stage.querySelectorAll<HTMLElement>('.final__controls');
   const endTiger = stage.querySelector<HTMLElement>('.final__tiger')!;
   endTiger.innerHTML = `<img src="${endTigerUrl}" alt="" draggable="false" />`;
+  // the mask is measured in px of the tiger's box, which runs far off the right of the screen:
+  // fully shut, and open as far as the screen's right edge (then fully open, nothing to cut)
+  // (the drawing starts 13% into its box: the mask starts there, so no step uncovers empty space)
+  const endTigerHidden = () => endTiger.offsetWidth * 0.87;
+  const endTigerOff = () => Math.max(0, endTiger.offsetLeft + endTiger.offsetWidth - vw());
   const chapterNumber = stage.querySelector<HTMLElement>('.chapter__number')!;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -298,7 +303,9 @@ export function createClosing(section: HTMLElement): ClosingApi {
     t.to(jumpClock, { t: PROFILE_DUR, duration: PROFILE_DUR, ease: 'none', onUpdate: renderProfile }, PROFILE_START)
       .set(profileEl, { autoAlpha: 0 }, PROFILE_START + PROFILE_DUR)
       // 105 · the tiger comes in from the right, in three drawings, behind the sentence
-      .fromTo(endTiger, { autoAlpha: 0, x: vw() * 0.12 }, { autoAlpha: 1, x: 0, duration: 0.25, ease: 'steps(3)' }, PROFILE_START + PROFILE_DUR - 0.1)
+      // it does not move: a mask uncovers it from the left, the way the leaping tiger went (5 drawings)
+      .set(endTiger, { autoAlpha: 1 }, PROFILE_START + PROFILE_DUR - 0.1)
+      .fromTo(endTiger, { clipPath: () => `inset(0px ${endTigerHidden()}px 0px 0px)` }, { clipPath: () => `inset(0px ${endTigerOff()}px 0px 0px)`, duration: 0.42, ease: 'steps(5)', immediateRender: false }, PROFILE_START + PROFILE_DUR - 0.1)
       // 104 · controls ~0.3 s after the sentence is complete
       .to(controls, { autoAlpha: 1, duration: 0.3, ease: 'power1.out' }, PROFILE_START + PROFILE_DUR + 0.3);
 

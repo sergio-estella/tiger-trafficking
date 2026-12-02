@@ -251,14 +251,14 @@ html, body { background: var(--pale); }
 .intro__zoom { display: grid; place-items: center; transform-origin: 50% 47%; will-change: transform, opacity; }
 .intro__title { grid-area: 1 / 1; margin: 0; display: grid; justify-items: center; }
 /* tight, but the letters no longer touch: the design's type is wider, so they need air to read. Set on each word, so the em is that word's size */
-.intro__title > span { display: block; line-height: 0.74; letter-spacing: -0.03em; padding-right: 0.03em; } /* the last letter overhangs its box: centre the letters, not the box */ /* tight leading: the two words almost touch, as in frame 3 */
+.intro__title > span { display: block; line-height: 0.74; letter-spacing: -0.05em; padding-right: 0.05em; } /* the last letter overhangs its box: centre the letters, not the box */ /* tight leading: the two words almost touch, as in frame 3 */
 .intro__trafficking { margin-top: 0.04em; }
-.intro__tiger { font-size: min(37.5vw, 70vh); }       /* 25% bigger where the height limits it; on wide screens it stops at ~94% of the width */
-.intro__trafficking { font-size: min(16.2vw, 30.3vh); } /* as wide as TIGER */
+.intro__tiger { font-size: min(39vw, 70vh); }         /* 25% bigger where the height limits it; on wide screens it stops at ~94% of the width */
+.intro__trafficking { font-size: min(16.85vw, 30.3vh); } /* as wide as TIGER */
 /* The tiger head shows through the letters (frame 3: text used as a mask over the head) */
 .intro__title--head {
   color: transparent; -webkit-background-clip: text; background-clip: text;
-  background-repeat: no-repeat; background-position: 50% 44%; background-size: min(55.7vw, 104vh) auto;
+  background-repeat: no-repeat; background-position: 50% 44%; background-size: min(57.9vw, 104vh) auto;
 }
 .intro__veil { position: absolute; inset: 0; background: var(--pale); opacity: 0; pointer-events: none; }
 .intro__hint { position: absolute; bottom: 0; left: 50%; margin-left: -67px; width: 134px; height: 67px; }
