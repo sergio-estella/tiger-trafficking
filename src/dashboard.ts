@@ -7,11 +7,7 @@
  * line"): the year guides line up from section to section, as in the design.
  * Clock, radar and hexagon map are the story's own drawings (src/charts).
  */
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource/roboto/400.css';
-import '@fontsource/roboto/700.css';
-import '@fontsource/roboto-slab/700.css';
-import '@fontsource/anton/400.css';
+import './fonts.css';
 import './styles.css';
 import './dashboard.css';
 import { mountMenu } from './menu';

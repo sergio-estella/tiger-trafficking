@@ -1,8 +1,9 @@
 /**
  * Step model: the reader moves from one resting point to the next, never in
  * between. One gesture (a wheel flick, a swipe, a key) = one step; the page
- * glides to the next stop and that step's animation plays in full. While it
- * plays, gestures are ignored. Trackpad inertia is not a new gesture.
+ * glides to the next stop and that step's animation plays in full. A gesture made
+ * while it plays is kept (one, the last) and runs as soon as it ends, so the page
+ * never seems to ignore the reader. Trackpad inertia is not a new gesture.
  *
  * Stops come from the scene engine (src/engine.ts: one per scene step) plus the
  * closing. Dragging the scrollbar or following a link still works: when the
@@ -10,12 +11,12 @@
  */
 import { gsap } from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
-import { getStops, isBusy, markBusy } from './engine';
+import { busyLeft, getStops, isBusy, markBusy } from './engine';
 
 gsap.registerPlugin(ScrollToPlugin);
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const GLIDE = reduced ? 0 : 0.7;      // seconds to travel between two stops
+const GLIDE = reduced ? 0 : 0.5;      // seconds to travel between two stops
 const QUIET_MS = 180;                  // a wheel pause this long starts a new gesture
 const WHEEL_PX = 12;                   // distance a wheel/trackpad gesture needs to count
 const SWIPE_PX = 40;
@@ -41,8 +42,33 @@ function whenIdle(fn: () => void) {
   window.setTimeout(check, 60);
 }
 
+/**
+ * A gesture made near the end of a step (its last half second): it runs once the page
+ * is free. Earlier ones are still ignored, so an impatient flick during a long
+ * animation does not skip the next one unseen.
+ */
+const QUEUE_WITHIN = 0.5;
+let queued: 1 | -1 | 0 = 0;
+let flushTimer = 0;
+function queue(dir: 1 | -1) {
+  queued = dir;
+  if (flushTimer) return;
+  const flush = () => {
+    if (gliding || chaining || isBusy()) { flushTimer = window.setTimeout(flush, 40); return; }
+    flushTimer = 0;
+    const d = queued;
+    queued = 0;
+    if (d && !menuOpen()) step(d);
+  };
+  flushTimer = window.setTimeout(flush, 40);
+}
+
 export function step(dir: 1 | -1, force = false) {
-  if ((!force && isBusy()) || menuOpen()) return;
+  if (menuOpen()) return;
+  if (!force && (isBusy() || chaining)) {
+    if (!chaining && busyLeft() <= QUEUE_WITHIN) queue(dir);
+    return;
+  }
   const y = window.scrollY;
   const stops = getStops();
   if (dir > 0) {
@@ -86,7 +112,9 @@ export function startStepper() {
   // Touch: one vertical swipe = one step; horizontal drags (the map) are left alone
   let sx = 0, sy = 0;
   window.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  window.addEventListener('touchmove', (e) => { if (!menuOpen()) e.preventDefault(); }, { passive: false });
+  // native vertical panning is switched off in CSS (touch-action), so the browser does not
+  // have to ask this script about every finger move (no blocking touchmove listener)
+  document.documentElement.classList.add('is-stepped');
   window.addEventListener('touchend', (e) => {
     const t = e.changedTouches[0];
     const dx = t.clientX - sx, dy = t.clientY - sy;

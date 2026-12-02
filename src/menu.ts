@@ -16,6 +16,9 @@ const CHAPTERS = [
   'People Jailed', 'Seizures Recorded', 'Tigers Extinct', 'Where Tigers Still Live',
 ];
 
+// written in two halves so the address is not in the HTML as one string (fewer spam crawlers)
+const CONTACT = ['sergio.estella', 'vizzuality.com'];
+
 const TRIANGLE = '<svg viewBox="0 0 134 67" aria-hidden="true"><path d="M67 67L0 0H134L67 67Z" /></svg>';
 
 /** Adds the button and the panel to the page */
@@ -39,8 +42,8 @@ export function mountMenu(current: Page) {
       <div class="menu__col menu__col--side">
         <a class="menu__box menu__about${cur('about')}" href="./about.html">About the data</a>
         <div class="menu__foot">
-          <img class="menu__tiger" src="${tigerUrl}" alt="" width="1199" height="1392" />
-          <a class="menu__box menu__contact" href="${story}#contact">Contact</a>
+          <img class="menu__tiger" alt="" width="1199" height="1392" />
+          <a class="menu__box menu__contact" href="mailto:${CONTACT.join('@')}">Contact</a>
         </div>
       </div>
       <button class="menu-close" type="button" aria-label="Close menu">${TRIANGLE}<span class="menu-btn__label">Close</span></button>
@@ -64,7 +67,14 @@ function currentChapter(): string | null {
 function wireMenu() {
   const menu = document.querySelector<HTMLElement>('#menu')!;
   const btn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
+  // the sitting tiger (265 KB, its tail animated) loads only when the menu is about to open
+  const tiger = menu.querySelector<HTMLImageElement>('.menu__tiger')!;
+  const loadTiger = () => { if (!tiger.src) tiger.src = tigerUrl; };
+  btn.addEventListener('pointerenter', loadTiger);
+  btn.addEventListener('focus', loadTiger);
+  btn.addEventListener('pointerdown', loadTiger);
   const open = () => {
+    loadTiger();
     const ch = document.getElementById('ch00') ? currentChapter() : null;
     menu.querySelectorAll<HTMLElement>('[data-ch]').forEach((a) => a.classList.toggle('is-here', a.dataset.ch === ch));
     menu.hidden = false;

@@ -231,10 +231,14 @@ function buildIntro(): HTMLElement {
   const drawings = () => Math.ceil((endX() + tigerW() * 0.5) / stepPx() / 6) * 6; // starts half off-screen
   const WALK = drawings() / RATE;
   const walkClock = { t: 0 };
+  let walkerW = 0;
   const renderWalk = () => {
     const n = Math.min(drawings(), Math.floor(walkClock.t * RATE + 1e-6));
     const x = endX() - (drawings() - n) * stepPx();
-    gsap.set(walker, { x, y: tigerTop(), width: tigerW(), height: tigerW() * 0.47 });
+    // only its position changes from drawing to drawing (a transform); the size only on a resize
+    const w = tigerW();
+    if (w !== walkerW) { walkerW = w; gsap.set(walker, { width: w, height: w * 0.47 }); }
+    gsap.set(walker, { x, y: tigerTop() });
     pose(n % 6); // drawing 1 when it stands still
   };
   // Splash: born on the tiger's shoulder (frame 12), then covers the centre (frame 13)

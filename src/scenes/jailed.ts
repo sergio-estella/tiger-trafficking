@@ -1,17 +1,13 @@
 /**
- * 04 → 05 · Trophy vs amulet, people jailed, the man behind bars (frames 68–78).
+ * 05 · People jailed: the man behind bars, then Trophy vs amulet and People jailed (frames 74–79, 68–73).
  *
- *  hidden → trophy   "Trophy vs amulet": skins + bones against claws + teeth, % of
- *                    part records per year, dot by dot (68–69); HOLD
- *  trophy → jailed   it slides up and away; "People jailed for tiger trafficking"
- *                    comes up and its bars land in pieces (70–71); HOLD · EXPLORE
- *                    (hover / tap a year)
- *  jailed → words  the chart fades out (72–73); PEOPLE JAILED in black comes in
- *                    huge, the man behind bars showing through faintly, then fully;
- *                    the letters settle on his face and turn red (74–76); a beat, no stop
- *  words → out       on its own: the words split left and right (77), cut to his
- *                    silhouette on black (78), the words leave, the camera rushes into
- *                    him until the page is all pale (79); chapter 05 follows (80)
+ *  hidden → trophy   one step: PEOPLE JAILED in black comes in huge over the man, the
+ *                    letters turn red on his face (74–76), split left and right (77), cut
+ *                    to his silhouette on black (78), the camera rushes into him until the
+ *                    page is pale (79); then "Trophy vs amulet" draws itself (68–69); HOLD
+ *  trophy → jailed   it slides up and away; "People jailed for tiger trafficking" comes up
+ *                    and its bars land in pieces (70–71); HOLD · EXPLORE (hover / tap a year)
+ *  jailed → out      the chart fades out; chapter 06 follows
  */
 import { gsap } from 'gsap';
 import { registerScene } from '../engine';
@@ -33,7 +29,7 @@ export function buildJailed(): HTMLElement {
   const section = document.createElement('section');
   section.className = 'scene jailed';
   section.dataset.frames = '68–78';
-  section.style.height = '470vh';
+  section.style.height = '380vh';
   section.setAttribute('aria-label', 'Trophy versus amulet, and people jailed for tiger trafficking');
   section.innerHTML = `
     <div class="scene__stage jailed__stage">
@@ -68,7 +64,7 @@ export function buildJailed(): HTMLElement {
 
   let trophyG: SVGGElement, jailedG: SVGGElement, grid: SVGGElement;
   let gridLines: SVGLineElement[] = [], gridEvents: SVGRectElement[] = [];
-  let pieces: { el: SVGRectElement; x: number; y: number; r: number }[] = [];
+  let pieces: { el: SVGRectElement; x: number; y: number; r: number; cx: number; cy: number }[] = [];
   let dots: SVGElement[] = [];
   let x0 = 0, x1 = 0, band = 0, jy1Px = 0;
 
@@ -153,7 +149,7 @@ export function buildJailed(): HTMLElement {
         const el = svgEl('rect', { x, width: w, y: jy(acc + n), height: jy(acc) - jy(acc + n), fill: COUNTRIES[c].color, class: 'jailed__seg' });
         jailedG.append(el);
         const j = pieces.length;
-        pieces.push({ el, x: (((j * 73) % 23) - 11) * W * 0.04, y: -H * (0.5 + ((j * 41) % 10) / 10), r: (j % 2 ? 1 : -1) * (20 + ((j * 29) % 60)) });
+        pieces.push({ el, cx: x + w / 2, cy: (jy(acc + n) + jy(acc)) / 2, x: (((j * 73) % 23) - 11) * W * 0.04, y: -H * (0.5 + ((j * 41) % 10) / 10), r: (j % 2 ? 1 : -1) * (20 + ((j * 29) % 60)) });
         acc += n;
       });
       const t = svgEl('text', { x: x + w / 2, y: jy(r.total) - 6, 'text-anchor': 'middle', class: 'jailed__count' });
@@ -196,13 +192,14 @@ export function buildJailed(): HTMLElement {
 
   // ---------------------------------------------------------------- timeline
   const fly = { p: 1 };
+  let flyShown = -1;
   const renderFly = () => {
     const p = Math.round(fly.p * FPS) / FPS;
+    if (p === flyShown) return; // same drawing: nothing to write
+    flyShown = p;
     for (const f of pieces) {
       if (p === 0) { f.el.removeAttribute('transform'); continue; }
-      const x = Number(f.el.getAttribute('x')) + Number(f.el.getAttribute('width')) / 2;
-      const y = Number(f.el.getAttribute('y')) + Number(f.el.getAttribute('height')) / 2;
-      f.el.setAttribute('transform', `translate(${f.x * p} ${f.y * p}) rotate(${f.r * p} ${x} ${y})`);
+      f.el.setAttribute('transform', `translate(${f.x * p} ${f.y * p}) rotate(${f.r * p} ${f.cx} ${f.cy})`);
     }
   };
   // the letters come from behind the viewer: huge (the screen almost all black), then
@@ -230,14 +227,38 @@ export function buildJailed(): HTMLElement {
     tl.addLabel('hidden')
       .set([black, silhouette, words], { autoAlpha: 0 }, 0)
       .set(stage, { backgroundColor: '' }, 0)
-      .fromTo(tTrophy, { autoAlpha: 0, x: -60 }, { autoAlpha: 1, x: 0, duration: 0.5 * D, ease: 'power3.out' }, 0)
-      // 68: the year lines grow up from the bottom, one after another
-      .fromTo(gridLines, { attr: { y1: H } }, { attr: { y1: 0 }, duration: 0.35 * D, ease: 'steps(4)', stagger: 0.025 * D }, 0)
-      .fromTo(gridEvents, { attr: { y: H } }, { attr: { y: 0 }, duration: 0.35 * D, ease: 'steps(4)', stagger: 0.08 * D }, 0.1 * D)
-      .fromTo(trophyG, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.2 * D)
-      .fromTo(dots, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.17, ease: 'steps(2)', stagger: 0.02 }, 0.25 * D)
-      .set(jailedG, { opacity: 0 }, 0)
-      .set([tJailed, legend], { autoAlpha: 0 }, 0)
+      .set([trophyG, jailedG, grid], { opacity: 0 }, 0)
+      .set([tTrophy, tJailed, legend], { autoAlpha: 0 }, 0)
+      // 74–75: PEOPLE JAILED in black comes in huge, the man shows through faintly and then fully
+      .fromTo(black, { autoAlpha: 0 }, { autoAlpha: 0.25, duration: 0.25 * D, ease: 'steps(2)' }, 0)
+      .set(words, { autoAlpha: 1, color: '#000' }, 0.05 * D)
+      .fromTo(come, { z: 9 }, { z: 1, duration: 1.0 * D, ease: 'power3.out', onUpdate: renderWords, immediateRender: false }, 0.05 * D)
+      .to(black, { autoAlpha: 1, duration: 0.4 * D, ease: 'steps(3)' }, 0.45 * D)
+      // 76: the letters turn red over his face; a beat
+      .set(words, { color: '#ff0000' }, 1.05 * D)
+      .addLabel('words', 1.6 * D)
+      // 77: the words split, PEOPLE to the left and JAILED to the right…
+      .fromTo(wPeople, { x: 0 }, { x: () => -vw() * 0.7, duration: 0.35 * D, ease: 'power2.in' }, 'words')
+      .fromTo(wJailed, { x: 0 }, { x: () => vw() * 0.64, duration: 0.35 * D, ease: 'power2.in' }, 'words')
+      // 78: …and cut to his silhouette in the page colour on black, the words half off-screen
+      .set(stage, { backgroundColor: '#000' }, `words+=${0.3 * D}`)
+      .set(silhouette, { autoAlpha: 1 }, `words+=${0.3 * D}`)
+      .set(black, { autoAlpha: 0 }, `words+=${0.3 * D}`)
+      // 79: the words leave and the camera rushes into him until the page is all pale
+      .to(wPeople, { x: () => -vw() * 0.95, duration: 0.3 * D, ease: 'power2.in' }, `words+=${0.5 * D}`)
+      .to(wJailed, { x: () => vw() * 0.95, duration: 0.3 * D, ease: 'power2.in' }, `words+=${0.5 * D}`)
+      .fromTo(rush, { z: 1 }, { z: 14, duration: 0.7 * D, ease: 'power3.in', onUpdate: renderRush, immediateRender: false }, `words+=${0.55 * D}`)
+      .set(words, { autoAlpha: 0 }, `words+=${0.85 * D}`)
+      .set(stage, { backgroundColor: 'var(--pale)' }, `words+=${1.25 * D}`)
+      .set(silhouette, { autoAlpha: 0 }, `words+=${1.25 * D}`)
+      .addLabel('chart', `words+=${1.3 * D}`)
+      // 68: trophy vs amulet — the year lines grow up from the bottom, one after another
+      .set(grid, { opacity: 1 }, 'chart')
+      .fromTo(tTrophy, { autoAlpha: 0, x: -60 }, { autoAlpha: 1, x: 0, duration: 0.5 * D, ease: 'power3.out' }, 'chart')
+      .fromTo(gridLines, { attr: { y1: H } }, { attr: { y1: 0 }, duration: 0.35 * D, ease: 'steps(4)', stagger: 0.025 * D, immediateRender: false }, 'chart')
+      .fromTo(gridEvents, { attr: { y: H } }, { attr: { y: 0 }, duration: 0.35 * D, ease: 'steps(4)', stagger: 0.08 * D, immediateRender: false }, `chart+=${0.1 * D}`)
+      .set(trophyG, { opacity: 1 }, `chart+=${0.2 * D}`)
+      .fromTo(dots, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.17, ease: 'steps(2)', stagger: 0.02, immediateRender: false }, `chart+=${0.25 * D}`)
       .addLabel('trophy')
       // 70–71: trophy goes up, people jailed comes up, its bars land in pieces
       .to([trophyG, tTrophy], { y: -H * 0.7, duration: 0.6 * D, ease: 'power2.in' }, 'trophy+=0.01')
@@ -247,32 +268,11 @@ export function buildJailed(): HTMLElement {
       .fromTo(fly, { p: 1 }, { p: 0, duration: 0.8 * D, ease: 'power3.out', onUpdate: renderFly, immediateRender: false }, `trophy+=${0.6 * D}`)
       .fromTo(legend, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, `trophy+=${1.3 * D}`)
       .addLabel('jailed')
-      // 72–73: the chart fades out
+      // the chart fades out; chapter 06 follows
       .call(() => showTip(null), [], 'jailed+=0.01')
       .to([jailedG, grid, tJailed, legend], { autoAlpha: 0, duration: 0.45 * D, ease: 'steps(4)' }, 'jailed+=0.01')
-      // 74–75: PEOPLE JAILED in black comes in huge, the man shows through faintly and then fully
-      .fromTo(black, { autoAlpha: 0 }, { autoAlpha: 0.25, duration: 0.25 * D, ease: 'steps(2)' }, `jailed+=${0.35 * D}`)
-      .set(words, { autoAlpha: 1, color: '#000' }, `jailed+=${0.4 * D}`)
-      .fromTo(come, { z: 9 }, { z: 1, duration: 1.0 * D, ease: 'power3.out', onUpdate: renderWords, immediateRender: false }, `jailed+=${0.4 * D}`)
-      .to(black, { autoAlpha: 1, duration: 0.4 * D, ease: 'steps(3)' }, `jailed+=${0.8 * D}`)
-      // 76: the letters turn red over his face; HOLD
-      .set(words, { color: '#ff0000' }, `jailed+=${1.4 * D}`)
-      .addLabel('words')
-      // 77: the words split, PEOPLE to the left and JAILED to the right…
-      .fromTo(wPeople, { x: 0 }, { x: () => -vw() * 0.7, duration: 0.35 * D, ease: 'power2.in' }, 'words+=0.01')
-      .fromTo(wJailed, { x: 0 }, { x: () => vw() * 0.64, duration: 0.35 * D, ease: 'power2.in' }, 'words+=0.01')
-      // 78: …and cut to his silhouette in the page colour on black, the words half off-screen (a beat, no stop)
-      .set(stage, { backgroundColor: '#000' }, `words+=${0.3 * D}`)
-      .set(silhouette, { autoAlpha: 1 }, `words+=${0.3 * D}`)
-      .set(black, { autoAlpha: 0 }, `words+=${0.3 * D}`)
-      // 79: straight on, the words leave and the camera rushes into him until the page is all pale; chapter 05 follows
-      .to(wPeople, { x: () => -vw() * 0.95, duration: 0.3 * D, ease: 'power2.in' }, `words+=${0.5 * D}`)
-      .to(wJailed, { x: () => vw() * 0.95, duration: 0.3 * D, ease: 'power2.in' }, `words+=${0.5 * D}`)
-      .fromTo(rush, { z: 1 }, { z: 14, duration: 0.7 * D, ease: 'power3.in', onUpdate: renderRush, immediateRender: false }, `words+=${0.55 * D}`)
-      .set(words, { autoAlpha: 0 }, `words+=${0.85 * D}`)
-      .set(stage, { backgroundColor: 'var(--pale)' }, `words+=${1.25 * D}`)
-      .set(silhouette, { autoAlpha: 0 }, `words+=${1.25 * D}`)
       .addLabel('out');
+    flyShown = -1;
     renderFly();
     renderWords();
     renderRush();
@@ -284,8 +284,9 @@ export function buildJailed(): HTMLElement {
 
   registerScene({
     section, get tl() { return tl; },
-    // the red words over the man are a pass: they show for under a second and the scene carries on to chapter 05
-    labels: ['hidden', 'trophy', 'jailed', 'words', 'out'], at: [-0.35, 0.9, 1.8, 2.7], cutBackFrom: 3, passAt: [2, 3],
+    // chapter 05 opens on the man: PEOPLE JAILED over him, the rush into his silhouette and the
+    // trophy chart all in one step (no stop on the words); going back over it cuts
+    labels: ['hidden', 'trophy', 'jailed', 'out'], at: [-0.35, 0.9, 1.8], cutBackInto: 0, passAt: [2],
     onStep: (i) => { explorable = i === 2; stage.classList.toggle('is-explorable', explorable); if (!explorable) showTip(null); },
   } as Parameters<typeof registerScene>[0]);
   return section;

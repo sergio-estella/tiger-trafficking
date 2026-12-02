@@ -18,6 +18,8 @@ export interface Stepped {
   tween?: gsap.core.Tween;
   /** Going back from this label index or later cuts instead of playing backwards */
   cutBackFrom?: number;
+  /** Going back to this label index or earlier cuts too (a long one-way step) */
+  cutBackInto?: number;
   started?: boolean;
   /** Called with the label index the scene is heading to */
   onStep?: (index: number) => void;
@@ -35,6 +37,8 @@ export function markBusy(seconds: number) {
   busyUntil = Math.max(busyUntil, performance.now() + seconds * 1000);
 }
 export const isBusy = () => performance.now() < busyUntil;
+/** Seconds until the step playing now ends */
+export const busyLeft = () => Math.max(0, busyUntil - performance.now()) / 1000;
 
 // ------------------------------------------------------------------ stops
 // Scroll positions where the page rests: one per scene step, plus the ones other
@@ -78,6 +82,7 @@ export function updateScenes() {
     if (index === s.index && s.started) continue;
     const back = index < s.index;
     const cut = (back && s.cutBackFrom !== undefined && s.index >= s.cutBackFrom)
+      || (back && s.cutBackInto !== undefined && index <= s.cutBackInto)
       || (!s.started && index >= 2)        // landing deep in the page (reload, menu link): no replay of earlier steps
       || index - s.index > 1;              // jumping over several steps at once (menu link, fast scroll)
     s.started = true;

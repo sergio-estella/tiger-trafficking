@@ -139,10 +139,10 @@ button { font: inherit; color: inherit; }
 }
 .fx__shard { background: var(--black); clip-path: polygon(0 50%, 100% 0, 70% 100%); }
 .red-cover { position: absolute; inset: 0; background: var(--red); opacity: 0; visibility: hidden; }
-/* no will-change: the browser would rasterise the vector once and blur it when scaled up */
+/* the frontal tiger: no will-change, it grows 400 times and a layer would blur it */
 .tiger { position: absolute; pointer-events: none; }
 .tiger--frontal { opacity: 0; visibility: hidden; }
-.tiger--profile { top: 0; left: 0; }
+.tiger--profile { top: 0; left: 0; will-change: transform; } /* it only moves and tilts at its own size: a layer, drawn once */
 .tiger-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .tiger img { display: block; width: 100%; height: 100%; user-select: none; }
 
@@ -250,15 +250,15 @@ html, body { background: var(--pale); }
 .intro__stage { background: var(--pale); color: var(--black); display: grid; place-items: center; }
 .intro__zoom { display: grid; place-items: center; transform-origin: 50% 47%; will-change: transform, opacity; }
 .intro__title { grid-area: 1 / 1; margin: 0; display: grid; justify-items: center; }
-/* very tight: the letters touch. Set on each word, so the em is that word's size */
-.intro__title > span { display: block; line-height: 0.74; letter-spacing: -0.075em; padding-right: 0.075em; } /* the last letter overhangs its box: centre the letters, not the box */ /* tight leading: the two words almost touch, as in frame 3 */
+/* tight, but the letters no longer touch: the design's type is wider, so they need air to read. Set on each word, so the em is that word's size */
+.intro__title > span { display: block; line-height: 0.74; letter-spacing: -0.03em; padding-right: 0.03em; } /* the last letter overhangs its box: centre the letters, not the box */ /* tight leading: the two words almost touch, as in frame 3 */
 .intro__trafficking { margin-top: 0.04em; }
-.intro__tiger { font-size: min(33vw, 56vh); }         /* TIGER spans ~83% of the width, as in frame 3 */
-.intro__trafficking { font-size: min(14.2vw, 24vh); } /* TRAFFICKING ~80% of the width */
+.intro__tiger { font-size: min(37.5vw, 70vh); }       /* 25% bigger where the height limits it; on wide screens it stops at ~94% of the width */
+.intro__trafficking { font-size: min(16.2vw, 30.3vh); } /* as wide as TIGER */
 /* The tiger head shows through the letters (frame 3: text used as a mask over the head) */
 .intro__title--head {
   color: transparent; -webkit-background-clip: text; background-clip: text;
-  background-repeat: no-repeat; background-position: 50% 44%; background-size: min(49vw, 78vh) auto;
+  background-repeat: no-repeat; background-position: 50% 44%; background-size: min(55.7vw, 104vh) auto;
 }
 .intro__veil { position: absolute; inset: 0; background: var(--pale); opacity: 0; pointer-events: none; }
 .intro__hint { position: absolute; bottom: 0; left: 50%; margin-left: -67px; width: 134px; height: 67px; }
@@ -296,7 +296,7 @@ html, body { background: var(--pale); }
 
 /* 01 (frames 9–15), on the intro stage */
 .ch01 { position: absolute; inset: 0; pointer-events: none; }
-.walker { position: absolute; top: 0; left: 0; }
+.walker { position: absolute; top: 0; left: 0; will-change: transform; } /* it only moves: a layer, no repaint of the page */
 .walker img { position: absolute; inset: 0; width: 100%; height: auto; }
 /* The shot tiger (lying down, 2172×724) sits on the same ground line as the walking one */
 .walker .walker__shot { inset: auto; left: -6%; bottom: 0; width: 112%; transform: scaleX(-1); } /* mirrored: it falls facing the way it walked */
@@ -598,3 +598,7 @@ html, body { background: var(--pale); }
 .is-narrow .seizures__hint { font-size: 12px; }
 .is-narrow .seizures__name, .is-narrow .seizures__n { font-size: 11px; }
 .seizures__stage.is-narrow .seizures__outside, .seizures__stage.is-narrow .seizures__foot, .seizures__stage.is-narrow .seizures__notes { display: none; }
+
+/* The step model (src/stepper.ts) turns each swipe into one step: the browser does not
+   pan the page by itself (horizontal pans and pinch-zoom stay native). The open menu scrolls. */
+html.is-stepped:not(:has(#menu:not([hidden]))) { touch-action: pan-x pinch-zoom; }

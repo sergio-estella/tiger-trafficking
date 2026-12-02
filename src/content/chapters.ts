@@ -63,18 +63,18 @@ export const story: Section[] = [
   },
   { kind: 'parts', frames: '57–62' },
   { kind: 'radar', frames: '63–67' },
-  { kind: 'jailed', frames: '68–78' }, // trophy vs amulet, people jailed, the man behind bars, PEOPLE JAILED
   {
     kind: 'opener', id: 'ch05', number: '05.', frames: '80–83', theme: 'pale',
     title: 'People jailed',
     body: 'How many people were <strong>jailed for tiger trafficking</strong>, and where? The available records show how those numbers vary <strong>by year and country</strong>.',
     enter: { title: 'right', body: 'below' }, exit: { title: 'right', body: 'above' }, // 80: the title comes in from the right
   },
+  { kind: 'jailed', frames: '74–79, 68–73' }, // PEOPLE JAILED over the man, then trophy vs amulet and people jailed
   {
     kind: 'opener', id: 'ch06', number: '06.', frames: '84–85', theme: 'pale',
     title: 'Seizures recorded',
     body: 'Between January 2020 and June 2025, authorities recorded seizures both <strong>within and beyond tiger-range countries</strong>.',
-    enter: { title: 'none', body: 'none' }, exit: { title: 'above', body: 'above' },
+    enter: { title: 'right', body: 'below' }, exit: { title: 'above', body: 'above' },
   },
   { kind: 'seizures', frames: '86–91' }, // hexagons + threads; ends in blood, into chapter 07
 ];

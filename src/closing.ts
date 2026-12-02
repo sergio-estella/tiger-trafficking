@@ -194,6 +194,7 @@ export function createClosing(section: HTMLElement): ClosingApi {
     gsap.set(frontalEl, { left: 0, top: 0, autoAlpha: 0 });
     const clock = { t: 0 };
     let lastFrontal = -1;
+    let frontalBase = 0;
     const renderFrontal = () => {
       // at the end of the pounce the page must sit still, whatever drawing was last
       if (clock.t >= T.out - 1e-4 || clock.t <= 0) gsap.set(stage, { x: 0, y: 0 });
@@ -222,7 +223,9 @@ export function createClosing(section: HTMLElement): ClosingApi {
       }
       const g = sample(tigerKeys, tq);
       const sc = g.s * k;
-      gsap.set(frontalEl, { x: fx(g.x) - 768 * sc, y: fy(g.y) - 474 * sc, width: 1536 * sc, height: 1024 * sc });
+      // laid out once at its base size and scaled with a transform: no relayout per drawing
+      if (frontalBase !== k) { frontalBase = k; gsap.set(frontalEl, { width: 1536 * k, height: 1024 * k, transformOrigin: '0 0' }); }
+      gsap.set(frontalEl, { x: fx(g.x) - 768 * sc, y: fy(g.y) - 474 * sc, scale: g.s });
       // The pounce: everything shakes while the tiger comes at the reader, harder as it gets closer
       if (tq >= T.burstOut && clock.t < T.out - 1e-4) {
         const p = (tq - T.burstOut) / (T.out - T.burstOut);

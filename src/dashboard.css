@@ -38,12 +38,12 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .is-red { color: #9e220a; }
 .is-green { color: #24520f; }
 .is-teal { color: #0b5a50; }
-.dash-hero__title span { letter-spacing: -0.075em; } /* per word, as the story's title */
-.dash-hero__title > span { padding-right: 0.075em; } /* the last letter overhangs its box */
+.dash-hero__title span { letter-spacing: -0.03em; } /* per word, as the story's title */
+.dash-hero__title > span { padding-right: 0.03em; } /* the last letter overhangs its box */
 .dash-hero__title { margin: 20px 0 0; display: grid; justify-items: center; color: var(--black);
-  /* as wide as the page column (the blocks: 79 % of the page; TIGER is 2.28 em wide) */
-  font-size: calc(min(100vw, 1624px) * 0.79 / 2.28); }
-@media (max-width: 760px) { .dash-hero__title { font-size: calc(100vw * 0.9 / 2.28); } }
+  /* as wide as the page column (the blocks: 79 % of the page; TIGER is 2.5 em wide) */
+  font-size: calc(min(100vw, 1624px) * 0.79 / 2.5); }
+@media (max-width: 760px) { .dash-hero__title { font-size: calc(100vw * 0.9 / 2.5); } }
 .dash-hero__title > span { line-height: 0.74; }
 .dash-hero__title > span:last-child { font-size: 0.43em; margin-top: 0.04em; }
 .dash-hero__tiger { display: grid; }

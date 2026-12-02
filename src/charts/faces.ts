@@ -10,6 +10,8 @@
 import { voronoiMapSimulation } from 'd3-voronoi-map';
 import { polygonCentroid, polygonHull, polygonArea } from 'd3-polygon';
 import { PARTS, type PartKey } from '../data/series';
+// The heads solved ahead of time (npm run voronoi-cache): the page does not compute them on load
+import headCache from '../data/voronoi-heads.json';
 
 export type Pt = [number, number];
 export interface Cell {
@@ -82,6 +84,25 @@ function mulberry32(seed: number) {
  * three times with weights corrected by (wanted share / drawn share).
  */
 export function voronoiHead(values: Record<PartKey, number>, w: number, seed = 7): Cell[] {
+  // The map only depends on the shape, not its size: solve it once at a unit width
+  // and scale it (a resize, the dashboard and the story reuse the same solution)
+  const key = `${seed}|${PARTS.map((p) => values[p.key] ?? 0).join(',')}`;
+  let unit = solved.get(key);
+  if (!unit) { unit = solveHead(values, UNIT, seed); solved.set(key, unit); }
+  const k = w / UNIT;
+  const sc = (poly: Pt[]) => poly.map(([x, y]) => [x * k, y * k] as Pt);
+  return unit.map((c) => ({ ...c, polygon: sc(c.polygon), raw: sc(c.raw), centroid: [c.centroid[0] * k, c.centroid[1] * k] as Pt }));
+}
+const UNIT = 400;
+const solved = new Map<string, Cell[]>(Object.entries(headCache as unknown as Record<string, Cell[]>));
+// ?voronoi-dump: the solved heads, for scripts/voronoi-cache.cjs
+if (new URLSearchParams(location.search).has('voronoi-dump')) {
+  const r = (poly: Pt[]) => poly.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
+  (window as unknown as { __voronoi: () => unknown }).__voronoi = () => Object.fromEntries(
+    [...solved].map(([k, cells]) => [k, cells.map((c) => ({ ...c, polygon: r(c.polygon), raw: r(c.raw), centroid: r([c.centroid])[0] }))]));
+}
+
+function solveHead(values: Record<PartKey, number>, w: number, seed: number): Cell[] {
   let weights = { ...values };
   let cells = voronoiOnce(weights, w, seed);
   for (let pass = 0; pass < 3 && cells.length > 1; pass++) {
