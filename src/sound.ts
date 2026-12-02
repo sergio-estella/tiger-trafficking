@@ -1,33 +1,44 @@
 /**
  * Sound (on trial): off by default, switched on and off from the black bar at the
- * bottom of the story (mountAudioBar). Everything but the music is synthesised with
- * the Web Audio API (no audio files, no licences):
+ * bottom of the story (mountAudioBar). Gunshot and thunder are synthesised with the
+ * Web Audio API; the roar is a real recording:
  *   gunshot   the shot on the walking tiger (chapter 01)
  *   thunder   the cut to the man's silhouette on black (chapter 05)
- *   roar      the last tiger appearing (frame 105)
- * Music: the spy-jazz sketch (16 bars, 126 bpm) in a loop, downloaded only once the
- * reader turns the sound on. Effects duck the music for a moment.
+ *   roar      the last tiger appearing (frame 105). "angry-tiger" by schots, CC0
+ *             (freesound.org/people/schots/sounds/439280, via Wikimedia Commons)
+ * Music: the spy-jazz sketch (16 bars, 126 bpm) in a loop. Music and roar are
+ * downloaded only once the reader turns the sound on. Effects duck the music for a moment.
  *
  * The reader's click on the button is what lets the browser play sound.
  */
 import musicUrl from './assets/audio/spy-loop.mp3?url';
+import roarUrl from './assets/audio/tiger-roar.mp3?url';
 
 const MUSIC_VOL = 0.32;
+const ROAR_VOL = 1;
 const LOOP_S = (16 * 4 * 60) / 126; // 16 bars at 126 bpm
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicGain: GainNode | null = null;
 let musicBuf: AudioBuffer | null = null;
+let roarBuf: AudioBuffer | null = null;
 let music: AudioBufferSourceNode | null = null;
 let on = false;
 
 const ready = () => on && ctx !== null && ctx.state === 'running';
 
+const load = async (url: string) => ctx!.decodeAudioData(await (await fetch(url)).arrayBuffer());
+
+async function loadRoar() {
+  if (roarBuf || !ctx) return;
+  try { roarBuf = await load(roarUrl); } catch { /* no roar, no harm */ }
+}
+
 async function startMusic() {
   if (!ctx || !musicGain || music) return;
   try {
-    musicBuf ??= await ctx.decodeAudioData(await (await fetch(musicUrl)).arrayBuffer());
+    musicBuf ??= await load(musicUrl);
   } catch { return; }
   if (!on || music) return;
   music = ctx.createBufferSource();
@@ -64,7 +75,7 @@ export function setSound(next: boolean) {
       musicGain.gain.value = 0;
       musicGain.connect(master);
     }
-    void ctx.resume().then(startMusic);
+    void ctx.resume().then(() => { void loadRoar(); return startMusic(); });
   } else {
     stopMusic();
     if (ctx) window.setTimeout(() => { if (!on) void ctx?.suspend(); }, 500);
@@ -180,61 +191,17 @@ export function thunder() {
   crack.stop(t + 0.8); rumble.stop(t + D);
 }
 
-/** Roar: a low growling tone (rough, wobbling pitch) through a mouth-like filter, rising then falling */
+/** Roar: a real recording (CC0, see the header), fetched with the music when the sound goes on */
 export function roar() {
-  if (!ready()) return;
+  if (!ready() || !roarBuf) return;
   const c = ctx!, t = c.currentTime;
-  const D = 2.4;
-  duck(2.2);
-  const out = c.createGain();
-  out.gain.setValueAtTime(0, t);
-  out.gain.linearRampToValueAtTime(0.85, t + 0.25);
-  out.gain.setValueAtTime(0.85, t + 1.2);
-  out.gain.exponentialRampToValueAtTime(0.001, t + D);
-  out.connect(master!);
-
-  // the voice: two detuned sawtooths, pitch up then down
-  const pitch = (o: OscillatorNode, k: number) => {
-    o.frequency.setValueAtTime(70 * k, t);
-    o.frequency.linearRampToValueAtTime(118 * k, t + 0.45);
-    o.frequency.linearRampToValueAtTime(96 * k, t + 1.3);
-    o.frequency.linearRampToValueAtTime(58 * k, t + D);
-  };
-  const v1 = c.createOscillator(), v2 = c.createOscillator();
-  v1.type = 'sawtooth'; v2.type = 'sawtooth';
-  pitch(v1, 1); pitch(v2, 1.013);
-  // roughness: a fast irregular wobble of the pitch (the growl)
-  const wob = c.createOscillator();
-  wob.type = 'square'; wob.frequency.value = 27;
-  const wobGain = c.createGain();
-  wobGain.gain.value = 9;
-  wob.connect(wobGain);
-  wobGain.connect(v1.frequency); wobGain.connect(v2.frequency);
-  // the mouth: a resonant band that opens and closes
-  const mouth = c.createBiquadFilter();
-  mouth.type = 'bandpass'; mouth.Q.value = 1.4;
-  mouth.frequency.setValueAtTime(350, t);
-  mouth.frequency.linearRampToValueAtTime(900, t + 0.5);
-  mouth.frequency.linearRampToValueAtTime(500, t + D);
-  const low = c.createBiquadFilter();
-  low.type = 'lowpass'; low.frequency.value = 2400;
-  const vg = c.createGain();
-  vg.gain.value = 0.55;
-  v1.connect(mouth); v2.connect(mouth);
-  mouth.connect(low).connect(vg).connect(out);
-  // breath: noise through the same mouth
-  const breath = noise(D);
-  const bg = c.createGain();
-  bg.gain.value = 0.35;
-  breath.connect(bg).connect(mouth);
-  // chest: a sub-octave sine
-  const chest = c.createOscillator();
-  pitch(chest, 0.5);
-  const chg = c.createGain();
-  chg.gain.value = 0.5;
-  chest.connect(chg).connect(out);
-
-  for (const n of [v1, v2, wob, breath, chest]) { n.start(t); n.stop(t + D); }
+  duck(roarBuf.duration);
+  const src = c.createBufferSource();
+  src.buffer = roarBuf;
+  const g = c.createGain();
+  g.gain.value = ROAR_VOL;
+  src.connect(g).connect(master!);
+  src.start(t);
 }
 
 // ------------------------------------------------------------------ the bar

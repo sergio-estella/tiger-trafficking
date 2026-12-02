@@ -16,8 +16,8 @@ import { svgEl } from '../charts/faces';
 import { placeTip } from '../tip';
 import { COUNTRIES, jailedRows, jailedTotals as totals, jailedGrand as grand, peakNote } from '../data/jailed';
 import { thunder } from '../sound';
-import manBlack from '../assets/ch04/man-black.png';
-import manSilhouette from '../assets/ch04/man-silhouette.png';
+import manBlack from '../assets/ch04/man-black.svg';
+import manSilhouette from '../assets/ch04/man-silhouette.svg';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
