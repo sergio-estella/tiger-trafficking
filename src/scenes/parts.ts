@@ -9,14 +9,14 @@
  */
 import { gsap } from 'gsap';
 import { registerScene } from '../engine';
-import skin from '../assets/ch04/part-skin.png';
+import skin from '../assets/ch04/part-skin.svg';
 import skull from '../assets/ch04/part-skull.svg';
 import tooth from '../assets/ch04/part-tooth.svg';
 import claw from '../assets/ch04/part-claw.svg';
 import bone from '../assets/ch04/part-bone.svg';
-import paw from '../assets/ch04/part-paw.png';
+import paw from '../assets/ch04/part-paw.svg';
 import ribs from '../assets/ch04/part-ribs.svg';
-import vertebra from '../assets/ch04/part-vertebra.png';
+import vertebra from '../assets/ch04/part-vertebra.svg';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
