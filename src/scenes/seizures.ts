@@ -77,7 +77,7 @@ export function buildSeizures(): HTMLElement {
   // ---------------------------------------------------------------- blood
   // As drawn in 87–91: long angular drops (a needle tail on top, a faceted bulb below).
   // Few, and spread out: one drop swells at the top edge, hangs, lets go; then a second;
-  // then the rest in a steady beat (pum, pum, pum). Each one falls under gravity, getting
+  // then the rest in a steady beat (pum, pum, pum), each bigger than the last. Each one falls under gravity, getting
   // longer as it speeds up, while the red rises from the bottom; drops that reach it sink in.
   type Drop = { el: SVGPathElement; x: number; w: number; len: number; t0: number; drip: number };
   let drops: Drop[] = [];
@@ -102,7 +102,9 @@ export function buildSeizures(): HTMLElement {
     blood.setAttribute('viewBox', `0 0 ${W} ${H}`);
     drops = [];
     for (let i = 0; i < N; i++) {
-      const w = (118 - i * 7 + rnd(i, 1) * 14) * u;
+      // the first two at the base size, then each one bigger, the last ones much bigger
+      const grow = i < 2 ? 1 : 1 + 1.9 * Math.pow((i - 1) / (N - 2), 1.5);
+      const w = (118 + rnd(i, 1) * 14) * grow * u;
       const len = w * (3.8 + rnd(i, 2) * 1.2);
       const el = svgEl('path', { d: dropD(w, len), class: 'seizures__drop' });
       blood.append(el);
