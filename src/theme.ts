@@ -133,7 +133,7 @@ export function tint(svg: string, kind: TintKind): string {
 }
 
 /** Does the intro head stay inside the letters (the original) or draw whole over them */
-export const headClipped = !T || T.head.clip;
+export const headClipped = true; // every theme: inside the letters, as in the original (was: !T || T.head.clip)
 
 const blobs = new Map<string, Promise<string>>();
 /** A themed copy of an SVG served by URL, as a blob URL (the same URL when not themed) */
