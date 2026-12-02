@@ -23,6 +23,7 @@ import { placeTip, type Side } from './tip';
 import headUrl from './assets/tiger-head.svg?url';
 import keyCsv from './data/key_figures.csv?raw';
 import legendCsv from './data/parts_head_legend.csv?raw';
+import { c as tc } from './theme';
 
 mountMenu('dashboard');
 
@@ -147,7 +148,7 @@ function widget(el: HTMLElement, render: (w: number) => void) {
     else if (/whiskers/.test(extra)) u = `${n} whiskers`;
     return [r.part as PartKey, u || null];
   }));
-  const hex = (color: string) => `<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M8.66,-5L8.66,5L0,10L-8.66,5L-8.66,-5L0,-10Z" fill="${color}" stroke="#111" stroke-width="1"/></svg>`;
+  const hex = (color: string) => `<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M8.66,-5L8.66,5L0,10L-8.66,5L-8.66,-5L0,-10Z" fill="${color}" stroke="${tc('#111')}" stroke-width="1"/></svg>`;
   const item = (key: PartKey) => {
     const p = partByKey.get(key)!;
     const u = units.get(key);
@@ -326,7 +327,7 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
       const m = marks[i];
       const bar = (y0: number, y1: number, fill: string, cls = 'dash-bar') => { const r = svgEl('rect', { x: bx, y: Math.min(y0, y1), width: bw, height: Math.abs(y1 - y0), fill, class: cls }); s.append(r); m.push(r); return r; };
       // seizures: range + outside
-      if (y.seizuresRange != null) { bar(ys(0), ys(y.seizuresRange), C.seizures); bar(ys(y.seizuresRange), ys(y.seizures), '#fff'); }
+      if (y.seizuresRange != null) { bar(ys(0), ys(y.seizuresRange), C.seizures); bar(ys(y.seizuresRange), ys(y.seizures), tc('#fff')); }
       else bar(ys(0), ys(y.seizures), C.seizures, 'dash-bar is-partial');
       // % outside: tiles, darker = more
       if (y.pctOutside != null) {
@@ -338,7 +339,7 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
       }
       // tigers: range + outside
       if (y.tigersTotal != null) {
-        if (y.tigersRange != null) { bar(yt(0), yt(y.tigersRange), C.tigers); bar(yt(y.tigersRange), yt(y.tigersTotal), '#fff'); }
+        if (y.tigersRange != null) { bar(yt(0), yt(y.tigersRange), C.tigers); bar(yt(y.tigersRange), yt(y.tigersTotal), tc('#fff')); }
         else bar(yt(0), yt(y.tigersTotal), 'none', 'dash-bar is-partial');
         const c = svgEl('circle', { cx: x(i), cy: yp(y.tigersTotal / y.seizures), r: n ? 2.5 : 4, class: y.partial ? 'dash-dot is-partial' : 'dash-dot' });
         s.append(c); m.push(c);
@@ -355,7 +356,7 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
       text(s, x(years.indexOf(maxT)) - band * 0.7, yt(maxT.tigersTotal ?? 0) + 4, `${maxT.year}: ${EVENT_SHORT[maxT.year] ?? ''}`, 'dash-ann is-red', 'end');
     }
     yearHits(s, W, H, (i) => dimYears(marks, i));
-    const legend = html('ul', 'dash-legend', `<li><i style="--c:${C.seizures}"></i>seizures, tiger range</li><li><i style="--c:${C.tigers}"></i>tigers, tiger range</li><li><i style="--c:#fff"></i>outside tiger range</li><li><i class="is-dashed"></i>2025 = Jan–Jun; tigers: range / outside split not available</li>`);
+    const legend = html('ul', 'dash-legend', `<li><i style="--c:${C.seizures}"></i>seizures, tiger range</li><li><i style="--c:${C.tigers}"></i>tigers, tiger range</li><li><i style="--c:${tc('#fff')}"></i>outside tiger range</li><li><i class="is-dashed"></i>2025 = Jan–Jun; tigers: range / outside split not available</li>`);
     body.replaceChildren(s, legend);
   });
 }
@@ -380,7 +381,7 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
       if (y.pctDead == null) return;
       const d = y.pctDead, l = y.pctLive ?? 0;
       if (d + l > (best.pctDead ?? 0) + (best.pctLive ?? 0)) best = y;
-      const a = svgEl('rect', { x: x(i) - bw / 2, y: yy(d), width: bw, height: yy(0) - yy(d), fill: '#111', class: y.partial ? 'dash-bar is-partial' : 'dash-bar' });
+      const a = svgEl('rect', { x: x(i) - bw / 2, y: yy(d), width: bw, height: yy(0) - yy(d), fill: tc('#111'), class: y.partial ? 'dash-bar is-partial' : 'dash-bar' });
       const b = svgEl('rect', { x: x(i) - bw / 2, y: yy(d + l), width: bw, height: yy(d) - yy(d + l), fill: C.live, class: y.partial ? 'dash-bar is-partial' : 'dash-bar' });
       s.append(a, b);
       marks[i].push(a, b);
@@ -390,7 +391,7 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
     text(s, x(bi), yy(tot) - 10, `${tot.toFixed(1)}%`, 'dash-value', 'middle');
     if (!narrow()) text(s, x(bi) + bw, yy(tot) + 12, `${best.year}: highest share — dead ${best.pctDead}% + live ${best.pctLive}%`, 'dash-ann');
     yearHits(s, W, H, (i) => dimYears(marks, i));
-    const legend = html('ul', 'dash-legend', `<li><i style="--c:#111"></i>dead tigers</li><li><i style="--c:${C.live}"></i>live tigers</li><li><i class="is-dashed"></i>2025 = January–June (dashed)</li>`);
+    const legend = html('ul', 'dash-legend', `<li><i style="--c:${tc('#111')}"></i>dead tigers</li><li><i style="--c:${C.live}"></i>live tigers</li><li><i class="is-dashed"></i>2025 = January–June (dashed)</li>`);
     body.replaceChildren(s, legend);
   });
 }
@@ -404,9 +405,9 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
     + `<li class="dash-periods__years"><span style="background:linear-gradient(90deg, ${YEAR_STOPS.join(',')})"></span><small>2000 → 2025 · thin lines: one per year</small></li>`);
   const big = html('div', 'dash-radar');
   const notes = html('ul', 'dash-readings', `
-    <li style="--c:#e2560c"><b>skins fall from ${r0(val(first, 'Skins'))}% to ${r0(val(last, 'Skins'))}%</b><em>the trophy loses weight</em></li>
-    <li style="--c:#741505"><b>claws rise ${r0(val(first, 'Claws'))}% → ${r0(val(last, 'Claws'))}% and teeth ${r0(val(first, 'Teeth'))}% → ${r0(val(last, 'Teeth'))}%</b><em>“the tiger is sold in pieces”</em></li>
-    <li style="--c:#111"><b>live tigers rise ${r0(val(first, 'Live_tigers'))}% → ${r0(val(last, 'Live_tigers'))}%</b><em>“farms and pets”</em></li>`);
+    <li style="--c:${tc('#e2560c')}"><b>skins fall from ${r0(val(first, 'Skins'))}% to ${r0(val(last, 'Skins'))}%</b><em>the trophy loses weight</em></li>
+    <li style="--c:${tc('#741505')}"><b>claws rise ${r0(val(first, 'Claws'))}% → ${r0(val(last, 'Claws'))}% and teeth ${r0(val(first, 'Teeth'))}% → ${r0(val(last, 'Teeth'))}%</b><em>“the tiger is sold in pieces”</em></li>
+    <li style="--c:${tc('#111')}"><b>live tigers rise ${r0(val(first, 'Live_tigers'))}% → ${r0(val(last, 'Live_tigers'))}%</b><em>“farms and pets”</em></li>`);
   const smallHead = html('div', 'dash-sub', '<h3>The same shapes, one by one</h3><p>Number in the circle = total part appearances in the period</p>');
   const small = html('ul', 'dash-radars');
   body.append(legend, big, notes, smallHead, small, html('p', 'dash-note', '* A seizure with several parts counts in each category; 2025 = January–June.'));

@@ -7,6 +7,7 @@
  */
 import './menu.css';
 import { mountTapa } from './tapa';
+import { retint } from './theme';
 import tigerUrl from './assets/tiger-sitting-tail.svg?url'; // its tail moves (SMIL, plays inside an <img>)
 
 export type Page = 'story' | 'dashboard' | 'about';
@@ -69,7 +70,7 @@ function wireMenu() {
   const btn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
   // the sitting tiger (265 KB, its tail animated) loads only when the menu is about to open
   const tiger = menu.querySelector<HTMLImageElement>('.menu__tiger')!;
-  const loadTiger = () => { if (!tiger.src) tiger.src = tigerUrl; };
+  const loadTiger = () => { if (!tiger.src) { tiger.src = tigerUrl; retint(tiger, tigerUrl, 'tiger'); } };
   btn.addEventListener('pointerenter', loadTiger);
   btn.addEventListener('focus', loadTiger);
   btn.addEventListener('pointerdown', loadTiger);

@@ -15,6 +15,7 @@
 import { gsap } from 'gsap';
 import frontalSvg from './assets/tigers/tigre-frontal-capas.svg?raw';
 import perfilSvg from './assets/tigers/tigre-perfil-capas.svg?raw';
+import { tint } from './theme';
 
 type PartName =
   | 'body' | 'head' | 'jaw'
@@ -64,7 +65,7 @@ const TAU = Math.PI * 2;
 
 /** Side view, running left → right. Gallop: front and hind pairs in counter-phase. */
 export function createProfileTiger(container: HTMLElement): Tiger {
-  const { svg, parts: p, rig } = mount(container, perfilSvg);
+  const { svg, parts: p, rig } = mount(container, tint(perfilSvg, 'tiger'));
   const vb = svg.viewBox.baseVal;
   gsap.set(rig, { svgOrigin: `${vb.width * 0.48} ${vb.height * 0.5}` });
   let phase = 0;
@@ -100,7 +101,7 @@ export function createProfileTiger(container: HTMLElement): Tiger {
 
 /** Front view, running towards camera: alternating legs, bob, slight sway. */
 export function createFrontalTiger(container: HTMLElement): Tiger {
-  const { svg, parts: p, rig } = mount(container, frontalSvg);
+  const { svg, parts: p, rig } = mount(container, tint(frontalSvg, 'tiger'));
   const vb = svg.viewBox.baseVal;
   gsap.set(rig, { svgOrigin: `${vb.width / 2} ${vb.height * 0.75}` });
   let phase = 0;

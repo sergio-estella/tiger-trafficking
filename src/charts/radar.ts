@@ -7,6 +7,7 @@ import { parseCsv, type PartKey } from '../data/series';
 import { svgEl } from './faces';
 import periodsCsv from '../data/derived_part_shares_by_period.csv?raw';
 import yearsCsv from '../data/derived_part_shares_by_year.csv?raw';
+import { c as tc } from '../theme';
 
 // clockwise from the top, as in frame 66
 export const AXES: { key: PartKey; label: string }[] = [
@@ -16,12 +17,12 @@ export const AXES: { key: PartKey; label: string }[] = [
   { key: 'Live_tigers', label: 'live tigers' }, { key: 'Dead_tigers', label: 'dead tigers' },
 ];
 export const GROUPS = [
-  { from: 0, to: 5, label: 'trophy & traditional medicine', color: '#e2560c' },
-  { from: 6, to: 8, label: 'amulet & jewellery', color: '#741505' },
-  { from: 9, to: 10, label: 'whole animal', color: '#111111' },
+  { from: 0, to: 5, label: 'trophy & traditional medicine', color: tc('#e2560c') },
+  { from: 6, to: 8, label: 'amulet & jewellery', color: tc('#741505') },
+  { from: 9, to: 10, label: 'whole animal', color: tc('#111111') },
 ];
-export const PERIOD_COLORS = ['#8a7a66', '#f6a33b', '#e2560c', '#9e220a', '#111111'];
-export const YEAR_STOPS = ['#a89a86', '#f6a33b', '#e2560c', '#9e220a', '#111111'];
+export const PERIOD_COLORS = [tc('#8a7a66'), tc('#f6a33b'), tc('#e2560c'), tc('#9e220a'), tc('#111111')];
+export const YEAR_STOPS = [tc('#a89a86'), tc('#f6a33b'), tc('#e2560c'), tc('#9e220a'), tc('#111111')];
 export const MAX = 55; // % at the outer ring (square-root scale)
 export const RINGS = [1, 10, 25, 50];
 

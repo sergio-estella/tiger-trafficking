@@ -1,4 +1,5 @@
 import './fonts.css';
+import './theme'; // first: it settles the colour theme before anything is drawn
 import './styles.css';
 
 import { createMap } from './map';

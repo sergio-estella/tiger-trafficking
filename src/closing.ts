@@ -25,6 +25,7 @@ import frontalUrl from './assets/tigers/tigre-frontal-capas.svg?url';
 import profileUrl from './assets/tigers/tigre-perfil-capas.svg?url';
 import { roar } from './sound';
 import endTigerUrl from './assets/tigers/tigre-escorzo.svg?url';
+import { retint } from './theme';
 
 const MAP_IN_VH = 0.9;     // the chapter text has scrolled out (92_C): the map fades in
 const MAP_HOLD_VH = 1.5;   // scroll length of the explorable map before the trigger
@@ -60,6 +61,7 @@ export function createClosing(section: HTMLElement): ClosingApi {
   const controls = stage.querySelectorAll<HTMLElement>('.final__controls');
   const endTiger = stage.querySelector<HTMLElement>('.final__tiger')!;
   endTiger.innerHTML = `<img src="${endTigerUrl}" alt="" draggable="false" />`;
+  retint(endTiger.querySelector('img')!, endTigerUrl, 'tiger');
   // the mask is measured in px of the tiger's box, which runs far off the right of the screen:
   // fully shut, and open as far as the screen's right edge (then fully open, nothing to cut)
   // (the drawing starts 13% into its box: the mask starts there, so no step uncovers empty space)
@@ -71,6 +73,8 @@ export function createClosing(section: HTMLElement): ClosingApi {
   if (!reduced) {
     frontalEl.innerHTML = `<img src="${frontalUrl}" alt="" draggable="false" />`;
     profileEl.innerHTML = `<img src="${profileUrl}" alt="" draggable="false" />`;
+    retint(frontalEl.querySelector('img')!, frontalUrl, 'tiger');
+    retint(profileEl.querySelector('img')!, profileUrl, 'tiger');
   }
 
   let state: State = 'map';

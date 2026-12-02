@@ -26,6 +26,7 @@ import walk5 from './assets/walk/frame-05.svg?raw';
 import walk6 from './assets/walk/frame-06.svg?raw';
 import shotUrl from './assets/walk/tiger-shot.svg?url'; // the shot tiger, lying down (storyboard artwork)
 import splashUrl from './assets/ink-splash.svg?url';
+import { headClipped, retint, tint } from './theme';
 import { gunshot } from './sound';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,7 +140,7 @@ const WALK_STEP = 35; // units forward per drawing
 const WALK_BOX = { x: 20, y: 50, w: 570, h: 268 }; // crop around the tiger (ratio 0.47, as the walker box)
 function walkRig() {
   const inner = [walk1, walk2, walk3, walk4, walk5, walk6].map((svg, i) => {
-    const body = svg.replace(/^[\s\S]*?<g id="tiger"[^>]*>/, '').replace(/<\/g>\s*<\/svg>\s*$/, '');
+    const body = tint(svg, 'tiger').replace(/^[\s\S]*?<g id="tiger"[^>]*>/, '').replace(/<\/g>\s*<\/svg>\s*$/, '');
     return `<g class="walker__pose" transform="translate(${-WALK_STEP * i} 0)"${i ? ' style="display:none"' : ''}>${body}</g>`;
   }).join('');
   return `<svg viewBox="${WALK_BOX.x} ${WALK_BOX.y} ${WALK_BOX.w} ${WALK_BOX.h}" aria-hidden="true">${inner}</svg>`;
@@ -168,7 +169,7 @@ function buildIntro(): HTMLElement {
     <div class="scene__stage intro__stage">
       <div class="intro__zoom">
         <h1 class="intro__title display">${words}</h1>
-        <div class="intro__title intro__title--head display" aria-hidden="true" style="background-image: url('${headUrl}')">${words}</div>
+        <div class="intro__title intro__title--head${headClipped ? '' : ' is-whole'} display" aria-hidden="true" style="background-image: url('${headUrl}')">${words}</div>
       </div>
       <div class="intro__veil" aria-hidden="true"></div>
       <div class="intro__hint" aria-hidden="true">
@@ -197,6 +198,9 @@ function buildIntro(): HTMLElement {
   const first = q('.ch01__first'), second = q('.ch01__second'), number = q('.ch01__number');
   const walker = q('.walker'), shot = q('.walker__shot'), splash = q('.splash'), black = q('.intro__black');
   const rig = q('.walker__rig');
+  retint(q('.intro__title--head'), headUrl, 'head');
+  retint(shot, shotUrl, 'tiger');
+  retint(splash, splashUrl, 'red');
   const poses = Array.from(rig.querySelectorAll<SVGGElement>('.walker__pose'));
   let shownPose = 0;
   const pose = (n: number) => {

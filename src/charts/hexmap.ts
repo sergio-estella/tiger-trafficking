@@ -9,6 +9,7 @@ import { parseCsv } from '../data/series';
 import { svgEl } from './faces';
 import { placeTip } from '../tip';
 import countriesCsv from '../data/data_countries.csv?raw';
+import { c as tc } from '../theme';
 
 const fmt = new Intl.NumberFormat('en-GB');
 
@@ -21,9 +22,9 @@ export const POS: Record<string, [number, number]> = {
   Thailand: [722, 604], Cambodia: [807, 604], Malaysia: [679, 678], Indonesia: [722, 752],
 };
 // outline = country colour, as in "People jailed"
-export const OUTLINE: Record<string, string> = { India: '#e2560c', China: '#ffffff', Indonesia: '#6b3214', 'Viet Nam': '#9e220a', Nepal: '#6e5a96' };
-export const THREAD: Record<string, string> = { India: '#e2560c', China: '#d9cfa0', Indonesia: '#8a4a1c', 'Viet Nam': '#9e220a', Nepal: '#8a7ab0' };
-export const OTHER = '#8c8070';
+export const OUTLINE: Record<string, string> = { India: tc('#e2560c'), China: tc('#ffffff'), Indonesia: tc('#6b3214'), 'Viet Nam': tc('#9e220a'), Nepal: tc('#6e5a96') };
+export const THREAD: Record<string, string> = { India: tc('#e2560c'), China: tc('#d9cfa0'), Indonesia: tc('#8a4a1c'), 'Viet Nam': tc('#9e220a'), Nepal: tc('#8a7ab0') };
+export const OTHER = tc('#8c8070');
 
 const rows = parseCsv(countriesCsv);
 export const range = rows.filter((r) => POS[r.country]).map((r) => ({
@@ -145,7 +146,7 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   const S = mobile ? 1 : 1.35;
   const at = (p: [number, number]): [number, number] => (mobile ? p : [700 + S * (p[0] - 679), 520 + S * (p[1] - 567)]);
   const defs = svgEl('defs');
-  defs.innerHTML = `<pattern id="seiz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f6dd3c"/><line x1="0" y1="0" x2="0" y2="6" stroke="#5a4a10" stroke-width="1.6"/></pattern>`;
+  defs.innerHTML = `<pattern id="seiz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${tc('#f6dd3c')}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${tc('#5a4a10')}" stroke-width="1.6"/></pattern>`;
   root.append(defs);
 
   // threads first (under the hexagons); none on phones
@@ -226,12 +227,12 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   // phones: under the hexagons, smaller
   const how = svgEl('g', { class: 'seizures__how', transform: mobile ? `translate(${MOBILE_BOX.x + 16} 800) scale(0.8)` : 'translate(150 100)' });
   how.innerHTML = `<text class="seizures__h">How to read each hexagon</text>
-    <g transform="translate(42 76)"><path d="${hexPath(38)}" fill="#ffdd03" stroke="#e2560c" stroke-width="2.5"/>
+    <g transform="translate(42 76)"><path d="${hexPath(38)}" fill="${tc('#ffdd03')}" stroke="${tc('#e2560c')}" stroke-width="2.5"/>
       <clipPath id="seiz-clip-how"><path d="${hexPath(37)}"/></clipPath>
       <rect x="-38" y="14" width="76" height="24" fill="url(#seiz-hatch)" clip-path="url(#seiz-clip-how)"/>
       <circle r="11" class="seizures__wild"/></g>
-    <text x="100" y="30" class="seizures__how-t" fill="#24520f">green circle = wild tigers (2023), area ∝ number</text>
-    <text x="100" y="50" class="seizures__how-t" fill="#24520f">dashed circle = no wild tigers</text>
+    <text x="100" y="30" class="seizures__how-t" fill="${tc('#24520f')}">green circle = wild tigers (2023), area ∝ number</text>
+    <text x="100" y="50" class="seizures__how-t" fill="${tc('#24520f')}">dashed circle = no wild tigers</text>
     ${mobile
       ? `<text x="100" y="70" class="seizures__how-t">hatched fill from the bottom = % of seizures</text>
     <text x="100" y="90" class="seizures__how-t">with whole animals, 2020–25</text>
@@ -239,16 +240,16 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
       : `<text x="100" y="70" class="seizures__how-t">hatched fill from the bottom = % of seizures with whole animals, 2020–25</text>
     <text x="100" y="90" class="seizures__how-t">outline = country colour, as in “People jailed”</text>
     <text x="100" y="110" class="seizures__how-t">thread width = seizures that year</text>`}
-    <g transform="translate(100 124)"><path d="${hexPath(9)}" transform="translate(9 9)" class="seizures__hex-fill is-zero" stroke="#8c8070" stroke-width="1.5"/><text x="26" y="14" class="seizures__how-t">no seizures in 2020–25</text></g>`;
+    <g transform="translate(100 124)"><path d="${hexPath(9)}" transform="translate(9 9)" class="seizures__hex-fill is-zero" stroke="${tc('#8c8070')}" stroke-width="1.5"/><text x="26" y="14" class="seizures__how-t">no seizures in 2020–25</text></g>`;
   root.append(how);
 
   // notes
   notes = svgEl('g', { class: 'seizures__notes' });
-  notes.innerHTML = `<text x="395" y="566" class="seizures__note" fill="#e2560c">India: the biggest circle</text>
-    <text x="395" y="582" class="seizures__note" fill="#e2560c">and the thickest thread</text>
+  notes.innerHTML = `<text x="395" y="566" class="seizures__note" fill="${tc('#e2560c')}">India: the biggest circle</text>
+    <text x="395" y="582" class="seizures__note" fill="${tc('#e2560c')}">and the thickest thread</text>
     <polyline points="991,474 1030,514" class="seizures__leader"/>
-    <text x="1035" y="523" class="seizures__note" fill="#9e220a">Viet Nam: 55 seizures, 57% whole</text>
-    <text x="1035" y="539" class="seizures__note" fill="#9e220a">animals… and no wild tigers</text>`;
+    <text x="1035" y="523" class="seizures__note" fill="${tc('#9e220a')}">Viet Nam: 55 seizures, 57% whole</text>
+    <text x="1035" y="539" class="seizures__note" fill="${tc('#9e220a')}">animals… and no wild tigers</text>`;
   root.append(notes);
 
   // outside the tiger range
@@ -261,7 +262,7 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
     const x = 29 + (i % 3) * 60 + (i >= 3 ? 30 : 0), y = 67 + (i >= 3 ? 53 : 0);
     const g = svgEl('g', { transform: `translate(${x} ${y})` });
     const shade = Math.round(60 + 110 * (1 - o.seizures / maxO));
-    g.innerHTML = `<path d="${hexPath(30)}" fill="rgb(${shade},${shade},${shade})" stroke="#f7ffae" stroke-width="2"/>
+    g.innerHTML = `<path d="${hexPath(30)}" fill="rgb(${shade},${shade},${shade})" stroke="${tc('#f7ffae')}" stroke-width="2"/>
       <text y="2" text-anchor="middle" class="seizures__o-n">${o.seizures}</text>
       <text y="14" text-anchor="middle" class="seizures__o-c">${o.name}</text>`;
     og.append(g);

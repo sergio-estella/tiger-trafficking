@@ -16,6 +16,7 @@ import { gsap } from 'gsap';
 import { registerScene } from '../engine';
 import { PARTS, partByKey, partTotals, pct, years, type PartKey } from '../data/series';
 import { HEAD_ASPECT, drawHead, hatchDefs, svgEl, voronoiHead, type Cell, type DrawnHead } from '../charts/faces';
+import { c as tc } from '../theme';
 
 const fmt = new Intl.NumberFormat('en-GB');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,7 +26,7 @@ const portrait = () => vh() > vw();
 
 function hexagon(color: string, hatch = false) {
   const fill = hatch ? 'url(#face-hatch-legend)' : color;
-  return `<svg class="face-label__hex" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M8.66,-5L8.66,5L0,10L-8.66,5L-8.66,-5L0,-10Z" fill="${fill}" stroke="#111" stroke-width="1.2"/></svg>`;
+  return `<svg class="face-label__hex" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M8.66,-5L8.66,5L0,10L-8.66,5L-8.66,-5L0,-10Z" fill="${fill}" stroke="${tc('#111')}" stroke-width="1.2"/></svg>`;
 }
 
 export function buildFaces(): HTMLElement {
@@ -241,7 +242,7 @@ export function buildFaces(): HTMLElement {
       const z = 1 + (ZOOM - 1) * Math.pow(v, 1.15); // faster from the start
       for (const f of flight) {
         f.path.setAttribute('transform', `translate(${f.x * e} ${f.y * e}) rotate(${f.r * e} ${f.cx} ${f.cy})`);
-        f.path.style.stroke = u > 0 ? '#ffdd03' : '#111';
+        f.path.style.stroke = u > 0 ? tc('#ffdd03') : tc('#111');
         f.path.style.strokeWidth = u > 0 ? String(3 / z) : String(2.5 * 0.6);
       }
       headG.setAttribute('transform', `translate(${headX + (headW / 2) * (1 - z)} ${headY + ((headW * HEAD_ASPECT) / 2) * (1 - z)}) scale(${z})`);

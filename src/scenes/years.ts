@@ -15,6 +15,7 @@ import { registerScene } from '../engine';
 import { placeTip } from '../tip';
 import { EVENTS, YEAR_COLORS as C, years } from '../data/series';
 import { hatchDefs, svgEl } from '../charts/faces';
+import { c as tc } from '../theme';
 
 const fmt = new Intl.NumberFormat('en-GB');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -189,9 +190,9 @@ export function buildYears(): HTMLElement {
     years.forEach((y, i) => {
       if (y.pctOutside == null) return;
       const x = geom.x0 + geom.band * i + 1;
-      strip.append(svgEl('rect', { x, y: sy, width: geom.band - 2, height: cellH, fill: '#111', 'fill-opacity': Math.min(0.9, 0.1 + y.pctOutside / 45), stroke: '#111', 'stroke-width': 0.6 }));
+      strip.append(svgEl('rect', { x, y: sy, width: geom.band - 2, height: cellH, fill: tc('#111'), 'fill-opacity': Math.min(0.9, 0.1 + y.pctOutside / 45), stroke: tc('#111'), 'stroke-width': 0.6 }));
       if (!portrait() || geom.band > 16) {
-        const t = svgEl('text', { x: x + (geom.band - 2) / 2, y: sy + cellH * 0.7, 'text-anchor': 'middle', class: 'years__cell', fill: y.pctOutside > 22 ? '#fff' : '#111' });
+        const t = svgEl('text', { x: x + (geom.band - 2) / 2, y: sy + cellH * 0.7, 'text-anchor': 'middle', class: 'years__cell', fill: y.pctOutside > 22 ? tc('#fff') : tc('#111') });
         t.textContent = String(Math.round(y.pctOutside));
         strip.append(t);
       }

@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "node scripts/theme-pages.cjs && tsc && vite build",
     "preview": "vite preview",
     "prepare-tigers": "node scripts/prepare-tigers.mjs",
-    "voronoi-cache": "node scripts/voronoi-cache.cjs"
+    "voronoi-cache": "node scripts/voronoi-cache.cjs",
+    "themes": "node scripts/theme-pages.cjs"
   },
   "devDependencies": {
     "@types/d3-geo": "^3.1.1",

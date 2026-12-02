@@ -18,13 +18,14 @@ import { COUNTRIES, jailedRows, jailedTotals as totals, jailedGrand as grand, pe
 import { thunder } from '../sound';
 import manBlack from '../assets/ch04/man-black.svg';
 import manSilhouette from '../assets/ch04/man-silhouette.svg';
+import { c as tc, INK, retint } from '../theme';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
 const vw = () => window.innerWidth;
 const vh = () => window.innerHeight;
 const portrait = () => vh() > vw();
-const C = { trophy: '#e2560c', amulet: '#741505', green: '#0b5a50' };
+const C = { trophy: tc('#e2560c'), amulet: tc('#741505'), green: tc('#0b5a50') };
 
 export function buildJailed(): HTMLElement {
   const section = document.createElement('section');
@@ -61,6 +62,8 @@ export function buildJailed(): HTMLElement {
   const black = section.querySelector<HTMLElement>('.jailed__man--black')!;
   const silhouette = section.querySelector<HTMLElement>('.jailed__man--silhouette')!;
   const words = section.querySelector<HTMLElement>('.jailed__words')!;
+  retint(black, manBlack, 'ink');
+  retint(silhouette, manSilhouette, 'ink');
   const [wPeople, wJailed] = Array.from(words.querySelectorAll<HTMLElement>('span'));
 
   let trophyG: SVGGElement, jailedG: SVGGElement, grid: SVGGElement;
@@ -232,17 +235,17 @@ export function buildJailed(): HTMLElement {
       .set([tTrophy, tJailed, legend], { autoAlpha: 0 }, 0)
       // 74–75: PEOPLE JAILED in black comes in huge, the man shows through faintly and then fully
       .fromTo(black, { autoAlpha: 0 }, { autoAlpha: 0.25, duration: 0.25 * D, ease: 'steps(2)' }, 0)
-      .set(words, { autoAlpha: 1, color: '#000' }, 0.05 * D)
+      .set(words, { autoAlpha: 1, color: INK }, 0.05 * D)
       .fromTo(come, { z: 9 }, { z: 1, duration: 1.0 * D, ease: 'power3.out', onUpdate: renderWords, immediateRender: false }, 0.05 * D)
       .to(black, { autoAlpha: 1, duration: 0.4 * D, ease: 'steps(3)' }, 0.45 * D)
       // 76: the letters turn red over his face; a beat
-      .set(words, { color: '#ff0000' }, 1.05 * D)
+      .set(words, { color: tc('#ff0000') }, 1.05 * D)
       .addLabel('words', 1.6 * D)
       // 77: the words split, PEOPLE to the left and JAILED to the right…
       .fromTo(wPeople, { x: 0 }, { x: () => -vw() * 0.7, duration: 0.35 * D, ease: 'power2.in' }, 'words')
       .fromTo(wJailed, { x: 0 }, { x: () => vw() * 0.64, duration: 0.35 * D, ease: 'power2.in' }, 'words')
       // 78: …and cut to his silhouette in the page colour on black, the words half off-screen
-      .set(stage, { backgroundColor: '#000' }, `words+=${0.3 * D}`)
+      .set(stage, { backgroundColor: INK }, `words+=${0.3 * D}`)
       .call(thunder, [], `words+=${0.3 * D}`) // the cut to the negative, with thunder (when the audio is on)
       .set(silhouette, { autoAlpha: 1 }, `words+=${0.3 * D}`)
       .set(black, { autoAlpha: 0 }, `words+=${0.3 * D}`)

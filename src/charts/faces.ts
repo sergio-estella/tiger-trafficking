@@ -12,6 +12,7 @@ import { polygonCentroid, polygonHull, polygonArea } from 'd3-polygon';
 import { PARTS, type PartKey } from '../data/series';
 // The heads solved ahead of time (npm run voronoi-cache): the page does not compute them on load
 import headCache from '../data/voronoi-heads.json';
+import { c as tc } from '../theme';
 
 export type Pt = [number, number];
 export interface Cell {
@@ -158,7 +159,7 @@ export function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Recor
 export function hatchDefs(id: string, size = 6) {
   const defs = svgEl('defs');
   const pat = svgEl('pattern', { id, width: size, height: size, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
-  pat.append(svgEl('rect', { width: size, height: size, fill: '#fff' }), svgEl('rect', { width: size / 2, height: size, fill: '#111' }));
+  pat.append(svgEl('rect', { width: size, height: size, fill: tc('#fff') }), svgEl('rect', { width: size / 2, height: size, fill: tc('#111') }));
   defs.append(pat);
   return defs;
 }
@@ -189,14 +190,14 @@ export function drawHead(g: SVGGElement, cells: Cell[], w: number, opts: { hatch
   const sw = (opts.stroke ?? 1.5) * 0.6;
   for (const c of cells) {
     const p = svgEl('path', { d: pathD(c.raw), fill: cellFill(c.key, opts.hatchId), class: 'face-cell', 'data-part': c.key });
-    p.style.stroke = '#111';
+    p.style.stroke = tc('#111');
     p.style.strokeWidth = String(sw);
     p.style.strokeLinejoin = 'round';
     inner.append(p);
     paths.set(c.key, p);
   }
   const outline = svgEl('path', { d: pathD(headOutline(w)), fill: 'none', class: 'face-outline' });
-  outline.style.stroke = '#111';
+  outline.style.stroke = tc('#111');
   outline.style.strokeWidth = String(opts.stroke ?? 1.5);
   outline.style.strokeLinejoin = 'round';
   if (opts.dashed) outline.style.strokeDasharray = '3 2';

@@ -7,6 +7,7 @@
  */
 import byYearCsv from './data_by_year.csv?raw';
 import derivedCsv from './derived_by_year.csv?raw';
+import { c as tc } from '../theme';
 
 /** CSV parser with quoted fields ("Global Tiger Summit, St. Petersburg") */
 export function parseCsv(text: string): Record<string, string>[] {
@@ -51,17 +52,17 @@ export interface Part {
 
 // Colours from the storyboard (frame 25); live tigers are hatched
 export const PARTS: Part[] = [
-  { key: 'Live_tigers', label: 'Live tigers', color: '#9c9c9c', units: '665 live tigers', side: 'left', seed: [0.22, 0.2] },
-  { key: 'Other_parts', label: 'Other parts', color: '#9c8a72', units: '503 whiskers (other parts)', side: 'left', seed: [0.48, 0.24] },
-  { key: 'Skins', label: 'Skins', color: '#e2560c', units: '1,313 skins + 609 pieces', side: 'left', seed: [0.3, 0.5] },
-  { key: 'Claws', label: 'Claws', color: '#741505', units: '3,101 claws', side: 'left', seed: [0.22, 0.74] },
-  { key: 'Derivatives', label: 'Derivatives', color: '#6b3214', units: null, side: 'left', seed: [0.44, 0.8] },
-  { key: 'Paws', label: 'Paws', color: '#f7c6a4', units: '129 paws', side: 'left', seed: [0.5, 0.93] },
-  { key: 'Dead_tigers', label: 'Dead tigers', color: '#111111', units: '654 dead tigers', side: 'right', seed: [0.76, 0.2] },
-  { key: 'Bones', label: 'Bones', color: '#fff8e6', units: '11,528 bones + 2.9 t', side: 'right', seed: [0.7, 0.45] },
-  { key: 'Skulls', label: 'Skulls', color: '#f49a2e', units: null, side: 'right', seed: [0.55, 0.62] },
-  { key: 'Teeth', label: 'Teeth', color: '#d3311a', units: '953 teeth', side: 'right', seed: [0.74, 0.68] },
-  { key: 'Meat', label: 'Meat', color: '#b4451a', units: '1.1 t of meat', side: 'right', seed: [0.62, 0.84] },
+  { key: 'Live_tigers', label: 'Live tigers', color: tc('#9c9c9c'), units: '665 live tigers', side: 'left', seed: [0.22, 0.2] },
+  { key: 'Other_parts', label: 'Other parts', color: tc('#9c8a72'), units: '503 whiskers (other parts)', side: 'left', seed: [0.48, 0.24] },
+  { key: 'Skins', label: 'Skins', color: tc('#e2560c'), units: '1,313 skins + 609 pieces', side: 'left', seed: [0.3, 0.5] },
+  { key: 'Claws', label: 'Claws', color: tc('#741505'), units: '3,101 claws', side: 'left', seed: [0.22, 0.74] },
+  { key: 'Derivatives', label: 'Derivatives', color: tc('#6b3214'), units: null, side: 'left', seed: [0.44, 0.8] },
+  { key: 'Paws', label: 'Paws', color: tc('#f7c6a4'), units: '129 paws', side: 'left', seed: [0.5, 0.93] },
+  { key: 'Dead_tigers', label: 'Dead tigers', color: tc('#111111'), units: '654 dead tigers', side: 'right', seed: [0.76, 0.2] },
+  { key: 'Bones', label: 'Bones', color: tc('#fff8e6'), units: '11,528 bones + 2.9 t', side: 'right', seed: [0.7, 0.45] },
+  { key: 'Skulls', label: 'Skulls', color: tc('#f49a2e'), units: null, side: 'right', seed: [0.55, 0.62] },
+  { key: 'Teeth', label: 'Teeth', color: tc('#d3311a'), units: '953 teeth', side: 'right', seed: [0.74, 0.68] },
+  { key: 'Meat', label: 'Meat', color: tc('#b4451a'), units: '1.1 t of meat', side: 'right', seed: [0.62, 0.84] },
 ];
 export const partByKey = new Map(PARTS.map((p) => [p.key, p]));
 
@@ -124,17 +125,17 @@ export const pct = (v: number, total: number) => (total ? Math.round((v / total)
 
 /** Story colours for the yearly charts (storyboard frames 39 and 42) */
 export const YEAR_COLORS = {
-  seizures: '#e2560c',
-  tigers: '#9e220a',
-  outside: '#ffffff',
-  dead: '#111111',
-  live: '#9c9c9c',     // hatched where space allows
-  trophy: '#e2560c',
-  amulet: '#741505',
-  jailed: '#0b5a50',
-  wild: '#24520f',
-  event: '#ffdd03',
-  eventText: '#8a1c06',
+  seizures: tc('#e2560c'),
+  tigers: tc('#9e220a'),
+  outside: tc('#ffffff'),
+  dead: tc('#111111'),
+  live: tc('#9c9c9c'),     // hatched where space allows
+  trophy: tc('#e2560c'),
+  amulet: tc('#741505'),
+  jailed: tc('#0b5a50'),
+  wild: tc('#24520f'),
+  event: tc('#ffdd03'),
+  eventText: tc('#8a1c06'),
 };
 
 /** Events marked across the yearly charts */

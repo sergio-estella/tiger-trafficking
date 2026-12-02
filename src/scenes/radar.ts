@@ -16,6 +16,7 @@ import { gsap } from 'gsap';
 import { registerScene } from '../engine';
 import { svgEl } from '../charts/faces';
 import { PERIOD_COLORS, YEAR_STOPS, periods, periodOf, yearRows, val, drawRadar } from '../charts/radar';
+import { c as tc } from '../theme';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
@@ -44,9 +45,9 @@ export function buildRadar(): HTMLElement {
       <svg class="radar__mask" aria-hidden="true"><path fill-rule="evenodd" /></svg>
       <div class="radar__years"><i style="background: linear-gradient(90deg, ${YEAR_STOPS.join(',')})"></i><span>2000</span><span>2025</span><small>thin lines: one per year</small></div>
       <ul class="radar__notes">
-        <li style="--c:#e2560c"><strong>skins fall from ${r0(val(first, 'Skins'))}% to ${r0(val(last, 'Skins'))}%</strong><em>the trophy loses weight</em></li>
-        <li style="--c:#741505"><strong>claws ${r0(val(first, 'Claws'))}% → ${r0(val(last, 'Claws'))}% and teeth ${r0(val(first, 'Teeth'))}% → ${r0(val(last, 'Teeth'))}%</strong><em>“the tiger is sold in pieces”</em></li>
-        <li style="--c:#111"><strong>live tigers ${r0(val(first, 'Live_tigers'))}% → ${r0(val(last, 'Live_tigers'))}%</strong><em>“farms and pets”</em></li>
+        <li style="--c:${tc('#e2560c')}"><strong>skins fall from ${r0(val(first, 'Skins'))}% to ${r0(val(last, 'Skins'))}%</strong><em>the trophy loses weight</em></li>
+        <li style="--c:${tc('#741505')}"><strong>claws ${r0(val(first, 'Claws'))}% → ${r0(val(last, 'Claws'))}% and teeth ${r0(val(first, 'Teeth'))}% → ${r0(val(last, 'Teeth'))}%</strong><em>“the tiger is sold in pieces”</em></li>
+        <li style="--c:${tc('#111')}"><strong>live tigers ${r0(val(first, 'Live_tigers'))}% → ${r0(val(last, 'Live_tigers'))}%</strong><em>“farms and pets”</em></li>
       </ul>
     </div>`;
   const svg = section.querySelector<SVGSVGElement>('.radar__svg')!;

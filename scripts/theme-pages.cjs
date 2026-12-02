@@ -1,0 +1,16 @@
+// Writes one page per colour theme (108.html, 109.html…): index.html with <html data-theme="…">.
+// Run by `npm run build` (and `npm run themes`); edit index.html, never the copies.
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const THEMES = { 108: '#111111', 109: '#0d0f2b', 110: '#fb483b', 2028: '#000224', 2029: '#ff571f', 2030: '#13a7ae' };
+const src = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const [name, color] of Object.entries(THEMES)) {
+  const out = src
+    .replace('<html lang="en">', `<html lang="en" data-theme="${name}">`)
+    .replace(/<meta name="theme-color" content="[^"]*" \/>/, `<meta name="theme-color" content="${color}" />`)
+    .replace('<title>Tiger Trafficking</title>', `<title>Tiger Trafficking · ${name}</title>`)
+    .replace('<head>', `<head>\n    <!-- generated from index.html by scripts/theme-pages.cjs: do not edit -->`);
+  fs.writeFileSync(path.join(root, `${name}.html`), out);
+}
+console.log('theme pages:', Object.keys(THEMES).join(', '));

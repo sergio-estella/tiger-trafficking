@@ -7,6 +7,7 @@
 import { arc } from 'd3-shape';
 import { EVENTS, YEAR_COLORS as C, years, type YearRow } from '../data/series';
 import { svgEl } from './faces';
+import { c as tc } from '../theme';
 
 const fmt = new Intl.NumberFormat('en-GB');
 
@@ -17,14 +18,14 @@ const RINGS: Record<RingKey, readonly [number, number]> = {
   whole: [0.72, 0.83], parts: [0.85, 0.91], jailed: [0.93, 1.0],
 };
 const RING_NAMES: [RingKey, string, string][] = [
-  ['jailed', 'people jailed', C.jailed], ['parts', 'trophy / amulet', C.trophy], ['whole', 'whole animals', '#111'],
-  ['outside', '% outside range', '#111'], ['tigers', 'tigers seized', C.tigers], ['seizures', 'seizures', C.seizures],
+  ['jailed', 'people jailed', C.jailed], ['parts', 'trophy / amulet', C.trophy], ['whole', 'whole animals', tc('#111')],
+  ['outside', '% outside range', tc('#111')], ['tigers', 'tigers seized', C.tigers], ['seizures', 'seizures', C.seizures],
   ['wild', 'wild tigers', C.wild],
 ];
 
 export const LEGEND = [
-  [C.seizures, 'seizures in tiger range countries'], ['#111', 'whole animals: dead (% of seizures)'],
-  [C.amulet, '● amulet: claws + teeth (% of part records)', 'dot'], ['#fff', 'outside tiger range (seizures, tigers, % tone)'],
+  [C.seizures, 'seizures in tiger range countries'], [tc('#111'), 'whole animals: dead (% of seizures)'],
+  [C.amulet, '● amulet: claws + teeth (% of part records)', 'dot'], [tc('#fff'), 'outside tiger range (seizures, tigers, % tone)'],
   ['hatch', 'whole animals: live (% of seizures)'], [C.jailed, 'people jailed (2000–2021)'],
   [C.tigers, 'tigers seized in tiger range countries'], [C.trophy, '● trophy: skins + bones (% of part records)', 'dot'],
   [C.wild, '- - wild tigers (census: 2000, 2010, 2016, 2023)', 'dash'],
@@ -32,9 +33,9 @@ export const LEGEND = [
 
 /** Phones: the simple clock has three rings; the card still gives every figure of the year */
 export const LEGEND_SIMPLE = [
-  [C.seizures, 'seizures in tiger range countries'], ['#fff', 'outside tiger range'],
+  [C.seizures, 'seizures in tiger range countries'], [tc('#fff'), 'outside tiger range'],
   [C.tigers, 'tigers seized in tiger range countries'], [C.wild, '- - wild tigers (census)', 'dash'],
-  ['#ffdd03', 'key event'], ['none', 'one slice = one year, 2000 → 2025 clockwise · tap a slice for all its figures', 'none'],
+  [tc('#ffdd03'), 'key event'], ['none', 'one slice = one year, 2000 → 2025 clockwise · tap a slice for all its figures', 'none'],
 ];
 
 export function clockCard(y: YearRow) {
@@ -112,7 +113,7 @@ export function drawClock(root: SVGGElement, R: number, hooks: ClockHooks, opts:
       add(band(lerp(RING.tigers, u1), lerp(RING.tigers, u2), i), C.outside, { class: 'clock__outside' });
     } else if (y.tigersTotal != null) add(band(RING.tigers[0], lerp(RING.tigers, y.tigersTotal / max.tigers), i), C.tigers, { class: 'clock__partial' });
     // % outside: tone
-    if (!simple && y.pctOutside != null) add(band(RING.outside[0], RING.outside[1], i), '#111', { 'fill-opacity': Math.min(0.9, 0.1 + y.pctOutside / 45) });
+    if (!simple && y.pctOutside != null) add(band(RING.outside[0], RING.outside[1], i), tc('#111'), { 'fill-opacity': Math.min(0.9, 0.1 + y.pctOutside / 45) });
     // whole animals: dead + live
     if (!simple && y.pctDead != null) {
       const ud = y.pctDead / max.whole, ul = (y.pctDead + (y.pctLive ?? 0)) / max.whole;

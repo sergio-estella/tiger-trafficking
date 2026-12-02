@@ -18,6 +18,8 @@ import paw from '../assets/ch04/part-paw.svg';
 import ribs from '../assets/ch04/part-ribs.svg';
 import vertebra from '../assets/ch04/part-vertebra.svg';
 
+import { retint } from '../theme';
+
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
 
@@ -42,6 +44,7 @@ export function buildParts(): HTMLElement {
       </div>
       <svg class="parts__wipe" aria-hidden="true"><circle r="0" /></svg>
     </div>`;
+  section.querySelectorAll<HTMLImageElement>('.parts__tile img').forEach((im, i) => retint(im, TILES[i].src, 'ink'));
   const tiles = Array.from(section.querySelectorAll<HTMLElement>('.parts__tile'));
   const imgs = tiles.map((t) => t.querySelector('img')!);
   const caps = tiles.map((t) => t.querySelector('figcaption')!);
