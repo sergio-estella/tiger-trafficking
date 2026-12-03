@@ -19,6 +19,7 @@ import ribs from '../assets/ch04/part-ribs.svg';
 import vertebra from '../assets/ch04/part-vertebra.svg';
 
 import { retint } from '../theme';
+import { stageH } from '../viewport';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
@@ -53,7 +54,7 @@ export function buildParts(): HTMLElement {
   const D = reduced ? 0.01 : 1;
   const wipe = { r: 0 };
   const renderWipe = () => {
-    const W = window.innerWidth, H = window.innerHeight;
+    const W = window.innerWidth, H = stageH();
     const r = Math.round(wipe.r * 8) / 8; // 8 sizes: comic steps
     circle.setAttribute('cx', String(W / 2));
     circle.setAttribute('cy', String(H / 2));

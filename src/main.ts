@@ -1,5 +1,6 @@
 import './fonts.css';
 import './theme'; // first: it settles the colour theme before anything is drawn
+import './viewport'; // and whether the audio bar is there (?audio)
 import './styles.css';
 
 import { createMap } from './map';
@@ -15,7 +16,6 @@ import { mountAudioBar } from './sound';
 // Menu first: the intro fades its button in
 mountMenu('story');
 // The black bar along the bottom with Audio on/off (off at first)
-if (new URLSearchParams(location.search).has('audio')) document.documentElement.dataset.audio = '';
 if (document.documentElement.hasAttribute('data-audio')) mountAudioBar();
 
 const closingSection = document.querySelector<HTMLElement>('#closing')!;

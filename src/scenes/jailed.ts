@@ -20,11 +20,12 @@ import { thunder } from '../sound';
 import manBlack from '../assets/ch04/man-black.svg';
 import manSilhouette from '../assets/ch04/man-silhouette.svg';
 import { c as tc, INK, retint } from '../theme';
+import { stageH } from '../viewport';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
 const vw = () => window.innerWidth;
-const vh = () => window.innerHeight;
+const vh = stageH; // the screen above the audio bar, if any (src/viewport.ts)
 const portrait = () => vh() > vw();
 const C = { trophy: tc('#e2560c'), amulet: tc('#741505'), green: tc('#0b5a50') };
 

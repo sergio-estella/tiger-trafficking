@@ -91,7 +91,7 @@ button { font: inherit; color: inherit; }
 }
 
 /* Card + legend stacked on the right, from 30% of the height (frame 93), clear of the menu button */
-.map-panel { position: absolute; top: 29.9vh; right: 4.1vw; width: clamp(280px, 22.6vw, 360px); max-height: 70vh; overflow: auto; scrollbar-width: none; }
+.map-panel { position: absolute; top: 29.9vh; right: 4.1vw; width: clamp(280px, 22.6vw, 360px); max-height: calc(70.1vh - var(--audio-bar, 0px) - 16px); /* never under the audio bar */ overflow: auto; scrollbar-width: none; }
 .map-card {
   position: relative;
   padding: 14px 20px 18px; background: var(--black); color: var(--on-black);
@@ -618,6 +618,9 @@ html.is-stepped:not(:has(#menu:not([hidden]))) { touch-action: pan-x pinch-zoom;
    and under the menu; Audio on/off on the right, its icon drawn like Play again / Share */
 :root { --audio-bar: 0px; } /* SOUND OFF (Dec 2026) in every page but audio.html, which mounts the bar */
 html[data-audio] { --audio-bar: 20px; }
+/* with the bar, every screen stops above it: what is centred is centred in the visible part,
+   and nothing can sit under the bar (the charts are laid out in the same height: src/viewport.ts) */
+html[data-audio] .scene__stage, html[data-audio] .stage, html[data-audio] .chapter { height: calc(100svh - var(--audio-bar)); }
 .audio-bar {
   position: fixed; z-index: 58; left: 0; right: 0; bottom: 0; height: var(--audio-bar);
   display: flex; justify-content: flex-end; align-items: center; padding: 0 16px;

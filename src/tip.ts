@@ -4,13 +4,14 @@
  * keeps the first that fits on screen; falls back to the first, clamped.
  * Coordinates are viewport pixels: the stages are full-screen and sticky.
  */
+import { stageH } from './viewport';
 export type Side = 'right' | 'left' | 'above' | 'below';
 
 const hits = (a: DOMRect, b: DOMRect, m: number) =>
   a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m;
 
 export function placeTip(tip: HTMLElement, anchor: DOMRect, avoid: (DOMRect | null | undefined)[], order: Side[], gap = 14) {
-  const W = window.innerWidth, H = window.innerHeight;
+  const W = window.innerWidth, H = stageH(); // tooltips stay above the audio bar
   const w = tip.offsetWidth, h = tip.offsetHeight;
   const cx = anchor.left + anchor.width / 2, cy = anchor.top + anchor.height / 2;
   const clampX = (x: number) => Math.min(W - w - 8, Math.max(8, x));

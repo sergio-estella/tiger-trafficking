@@ -17,11 +17,12 @@ import { registerScene } from '../engine';
 import { PARTS, partByKey, partTotals, pct, years, type PartKey } from '../data/series';
 import { HEAD_ASPECT, drawHead, hatchDefs, svgEl, voronoiHead, type Cell, type DrawnHead } from '../charts/faces';
 import { c as tc } from '../theme';
+import { stageH } from '../viewport';
 
 const fmt = new Intl.NumberFormat('en-GB');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vw = () => window.innerWidth;
-const vh = () => window.innerHeight;
+const vh = stageH; // the screen above the audio bar, if any (src/viewport.ts)
 const portrait = () => vh() > vw();
 
 function hexagon(color: string, hatch = false) {

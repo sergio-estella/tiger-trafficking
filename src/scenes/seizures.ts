@@ -21,11 +21,12 @@ import { parseCsv } from '../data/series';
 import { svgEl } from '../charts/faces';
 import { drawHexmap, range, MOBILE_BOX, type Hexmap } from '../charts/hexmap';
 import countriesCsv from '../data/data_countries.csv?raw';
+import { stageH } from '../viewport';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
 const vw = () => window.innerWidth;
-const vh = () => window.innerHeight;
+const vh = stageH; // the screen above the audio bar, if any (src/viewport.ts)
 const fmt = new Intl.NumberFormat('en-GB');
 
 export function buildSeizures(): HTMLElement {

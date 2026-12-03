@@ -29,9 +29,10 @@ import splashUrl from './assets/ink-splash.svg?url';
 import { headClipped, retint, tint } from './theme';
 // Sound effects: silent unless the audio bar is mounted (audio.html) and on
 import { gunshot } from './sound';
+import { stageH } from './viewport';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const vh = () => window.innerHeight;
+const vh = stageH; // the screen above the audio bar, if any (src/viewport.ts)
 const vw = () => window.innerWidth;
 
 function offset(from: From) {

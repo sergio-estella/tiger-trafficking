@@ -17,11 +17,12 @@ import { registerScene } from '../engine';
 import { svgEl } from '../charts/faces';
 import { PERIOD_COLORS, YEAR_STOPS, periods, periodOf, yearRows, val, drawRadar } from '../charts/radar';
 import { c as tc } from '../theme';
+import { stageH } from '../viewport';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
 const vw = () => window.innerWidth;
-const vh = () => window.innerHeight;
+const vh = stageH; // the screen above the audio bar, if any (src/viewport.ts)
 const portrait = () => vh() > vw();
 
 export function buildRadar(): HTMLElement {

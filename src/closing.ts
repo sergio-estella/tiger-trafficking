@@ -27,6 +27,7 @@ import profileUrl from './assets/tigers/tigre-perfil-capas.svg?url';
 import { roar } from './sound';
 import endTigerUrl from './assets/tigers/tigre-escorzo.svg?url';
 import { retint } from './theme';
+import { stageH } from './viewport';
 
 const MAP_IN_VH = 0.9;     // the chapter text has scrolled out (92_C): the map fades in
 const MAP_HOLD_VH = 1.5;   // scroll length of the explorable map before the trigger
@@ -101,7 +102,8 @@ export function createClosing(section: HTMLElement): ClosingApi {
   let trigger = 0;
   let mapIn = 0;
   const vw = () => window.innerWidth;
-  const vh = () => window.innerHeight;
+  const vh = stageH; // layout: the screen above the audio bar, if any
+  const winH = () => window.innerHeight; // scroll distances: the whole window
 
   // ---------------------------------------------------------------- layout
   /** Sentence reveal: visible only to the left of the tiger's haunch. */
@@ -341,13 +343,13 @@ export function createClosing(section: HTMLElement): ClosingApi {
 
   // ------------------------------------------------------------- trigger
   function measure() {
-    mapIn = section.offsetTop + vh() * MAP_IN_VH;
-    trigger = mapIn + vh() * MAP_HOLD_VH;
+    mapIn = section.offsetTop + winH() * MAP_IN_VH;
+    trigger = mapIn + winH() * MAP_HOLD_VH;
   }
   // Step model: the closing rests on chapter 07's text, on the map, and on the final sentence
   registerStops(() => {
     const top = section.offsetTop;
-    const m = top + vh() * MAP_IN_VH, t = m + vh() * MAP_HOLD_VH;
+    const m = top + winH() * MAP_IN_VH, t = m + winH() * MAP_HOLD_VH;
     return [top, m + 2, t + 2];
   });
 
@@ -427,11 +429,13 @@ export function createClosing(section: HTMLElement): ClosingApi {
   });
 
   // Controls (placeholders until the 101 UI is designed)
-  // 104 · Play again replays the jump from the burst; Share uses the native sheet or copies the link
+  // 104 · Play again goes back to the very beginning: the page jumps to the top and every
+  // scene is cut back to its start (src/engine.ts), as on a first visit; the sound, if on, stays.
+  // Share uses the native sheet or copies the link
   stage.querySelector('[data-action="replay"]')!.addEventListener('click', () => {
-    if (!tl) return;
-    state = 'playing';
-    tl.timeScale(1).progress(0).play();
+    (document.activeElement as HTMLElement | null)?.blur();
+    history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   });
   stage.querySelector('[data-action="share"]')!.addEventListener('click', async () => {
     const data = { title: 'Tiger Trafficking', url: location.href };

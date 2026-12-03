@@ -20,10 +20,11 @@ import { hatchDefs, svgEl } from '../charts/faces';
 import { drawClock, clockCard, LEGEND, LEGEND_SIMPLE } from '../charts/clock';
 import { placeTip, type Side } from '../tip';
 import { c as tc } from '../theme';
+import { stageH } from '../viewport';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vw = () => window.innerWidth;
-const vh = () => window.innerHeight;
+const vh = stageH; // the screen above the audio bar, if any (src/viewport.ts)
 const portrait = () => vh() > vw();
 
 export function buildClock(): HTMLElement {
