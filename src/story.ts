@@ -27,8 +27,8 @@ import walk6 from './assets/walk/frame-06.svg?raw';
 import shotUrl from './assets/walk/tiger-shot.svg?url'; // the shot tiger, lying down (storyboard artwork)
 import splashUrl from './assets/ink-splash.svg?url';
 import { headClipped, retint, tint } from './theme';
-// // SOUND OFF (Dec 2026): kept for a final decision; uncomment to bring it back. 
-// import { gunshot } from './sound';
+// Sound effects: silent unless the audio bar is mounted (audio.html) and on
+import { gunshot } from './sound';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vh = () => window.innerHeight;
@@ -287,7 +287,7 @@ function buildIntro(): HTMLElement {
     .addLabel('walk')
     // 12 → 13: the shot (with sound) — splash bursts, the tiger turns into its black-line version,
     // the splash spreads; then everything fades and only the background is left (14 → 15)
-    // .call(gunshot, [], 'walk+=0.02') // just after the hold, so it fires on the next scroll
+    .call(gunshot, [], 'walk+=0.02') // just after the hold, so it fires on the next scroll
     .call(renderSplash, [], 'walk+=0.02')
     .set(splash, { autoAlpha: 1 }, 'walk+=0.02')
     .fromTo(splash, { scale: 0.2 }, { scale: 1, duration: 0.17 * D, ease: 'steps(2)' }, 'walk+=0.02')

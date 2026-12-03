@@ -13,4 +13,9 @@ for (const [name, color] of Object.entries(THEMES)) {
     .replace('<head>', `<head>\n    <!-- generated from index.html by scripts/theme-pages.cjs: do not edit -->`);
   fs.writeFileSync(path.join(root, `${name}.html`), out);
 }
-console.log('theme pages:', Object.keys(THEMES).join(', '));
+// audio.html: the original design with the sound (the black bar with Audio on/off, music and effects)
+fs.writeFileSync(path.join(root, 'audio.html'), src
+  .replace('<html lang="en">', '<html lang="en" data-audio>')
+  .replace('<title>Tiger Trafficking</title>', '<title>Tiger Trafficking · audio</title>')
+  .replace('<head>', '<head>\n    <!-- generated from index.html by scripts/theme-pages.cjs: do not edit -->'));
+console.log('theme pages:', Object.keys(THEMES).join(', '), '+ audio');

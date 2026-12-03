@@ -23,8 +23,8 @@ import { markBusy, registerStops } from './engine';
 // longer animated, and an <img> is far cheaper to move and resize than a live SVG with clip paths.
 import frontalUrl from './assets/tigers/tigre-frontal-capas.svg?url';
 import profileUrl from './assets/tigers/tigre-perfil-capas.svg?url';
-// // SOUND OFF (Dec 2026): kept for a final decision; uncomment to bring it back. 
-// import { roar } from './sound';
+// Sound effects: silent unless the audio bar is mounted (audio.html) and on
+import { roar } from './sound';
 import endTigerUrl from './assets/tigers/tigre-escorzo.svg?url';
 import { retint } from './theme';
 
@@ -66,8 +66,27 @@ export function createClosing(section: HTMLElement): ClosingApi {
   // the mask is measured in px of the tiger's box, which runs far off the right of the screen:
   // fully shut, and open as far as the screen's right edge (then fully open, nothing to cut)
   // (the drawing starts 13% into its box: the mask starts there, so no step uncovers empty space)
-  const endTigerHidden = () => endTiger.offsetWidth * 0.87;
-  const endTigerOff = () => Math.max(0, endTiger.offsetLeft + endTiger.offsetWidth - vw());
+  // The mask: concentric rings around the middle of the part of the tiger on screen. They
+  // spread out from the centre while each ring thickens, until the rings touch and it is whole.
+  const RINGS = 6;
+  const ringClock = { p: 0 };
+  const renderRings = () => {
+    const p = ringClock.p;
+    const st = endTiger.style as CSSStyleDeclaration & { webkitMaskImage: string; webkitMaskComposite: string };
+    if (p >= 1) { st.maskImage = st.webkitMaskImage = 'none'; return; }
+    const L = endTiger.offsetLeft, T = endTiger.offsetTop, w = endTiger.offsetWidth;
+    const x0 = Math.max(0, L + w * 0.13), x1 = Math.min(vw(), L + w);
+    const cx = (x0 + x1) / 2 - L, cy = vh() / 2 - T;
+    const rMax = Math.hypot((x1 - x0) / 2, vh() / 2) * 1.02;
+    const R = rMax * Math.min(1, p * 1.5);   // how far the rings have spread
+    const P = rMax / RINGS;                   // one ring + its gap
+    const b = P * (0.18 + 0.82 * p);          // the ring's width, growing until it fills the gap
+    const at = `circle at ${cx.toFixed(0)}px ${cy.toFixed(0)}px`;
+    const m = `radial-gradient(${at}, #000 ${R.toFixed(0)}px, transparent ${R.toFixed(0)}px), repeating-radial-gradient(${at}, #000 0px, #000 ${b.toFixed(1)}px, transparent ${b.toFixed(1)}px, transparent ${P.toFixed(1)}px)`;
+    st.maskImage = st.webkitMaskImage = m;
+    st.maskComposite = 'intersect';
+    st.webkitMaskComposite = 'source-in';
+  };
   const chapterNumber = stage.querySelector<HTMLElement>('.chapter__number')!;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -309,10 +328,11 @@ export function createClosing(section: HTMLElement): ClosingApi {
     t.to(jumpClock, { t: PROFILE_DUR, duration: PROFILE_DUR, ease: 'none', onUpdate: renderProfile }, PROFILE_START)
       .set(profileEl, { autoAlpha: 0 }, PROFILE_START + PROFILE_DUR)
       // 105 · the tiger comes in from the right, in three drawings, behind the sentence
-      // it does not move: a mask uncovers it from the left, the way the leaping tiger went (5 drawings)
+      // it does not move: concentric rings open from the middle of its visible part and thicken until they close up (7 drawings)
+      .call(() => renderRings(), [], PROFILE_START + PROFILE_DUR - 0.11)
       .set(endTiger, { autoAlpha: 1 }, PROFILE_START + PROFILE_DUR - 0.1)
-      // .call(roar, [], PROFILE_START + PROFILE_DUR - 0.1) // it roars as it appears (when the audio is on)
-      .fromTo(endTiger, { clipPath: () => `inset(0px ${endTigerHidden()}px 0px 0px)` }, { clipPath: () => `inset(0px ${endTigerOff()}px 0px 0px)`, duration: 0.42, ease: 'steps(5)', immediateRender: false }, PROFILE_START + PROFILE_DUR - 0.1)
+      .call(roar, [], PROFILE_START + PROFILE_DUR - 0.1) // it roars as it appears (when the audio is on)
+      .fromTo(ringClock, { p: 0 }, { p: 1, duration: 0.58, ease: 'steps(7)', onUpdate: renderRings, onStart: renderRings, immediateRender: false }, PROFILE_START + PROFILE_DUR - 0.1)
       // 104 · controls ~0.3 s after the sentence is complete
       .to(controls, { autoAlpha: 1, duration: 0.3, ease: 'power1.out' }, PROFILE_START + PROFILE_DUR + 0.3);
 

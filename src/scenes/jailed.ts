@@ -15,8 +15,8 @@ import { EVENTS, parseCsv, years } from '../data/series';
 import { svgEl } from '../charts/faces';
 import { placeTip } from '../tip';
 import { COUNTRIES, jailedRows, jailedTotals as totals, jailedGrand as grand, peakNote } from '../data/jailed';
-// // SOUND OFF (Dec 2026): kept for a final decision; uncomment to bring it back. 
-// import { thunder } from '../sound';
+// Sound effects: silent unless the audio bar is mounted (audio.html) and on
+import { thunder } from '../sound';
 import manBlack from '../assets/ch04/man-black.svg';
 import manSilhouette from '../assets/ch04/man-silhouette.svg';
 import { c as tc, INK, retint } from '../theme';
@@ -247,7 +247,7 @@ export function buildJailed(): HTMLElement {
       .fromTo(wJailed, { x: 0 }, { x: () => vw() * 0.64, duration: 0.35 * D, ease: 'power2.in' }, 'words')
       // 78: …and cut to his silhouette in the page colour on black, the words half off-screen
       .set(stage, { backgroundColor: INK }, `words+=${0.3 * D}`)
-      // .call(thunder, [], `words+=${0.3 * D}`) // the cut to the negative, with thunder (when the audio is on)
+      .call(thunder, [], `words+=${0.3 * D}`) // the cut to the negative, with thunder (when the audio is on)
       .set(silhouette, { autoAlpha: 1 }, `words+=${0.3 * D}`)
       .set(black, { autoAlpha: 0 }, `words+=${0.3 * D}`)
       // 79: the words leave and the camera rushes into him until the page is all pale

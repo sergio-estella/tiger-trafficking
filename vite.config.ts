@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { readdirSync } from 'node:fs';
 
 // one page per colour theme (108.html, 2028.html…), written by scripts/theme-pages.cjs
-const themePages = Object.fromEntries(readdirSync(import.meta.dirname).filter((f) => /^\d+\.html$/.test(f)).map((f) => [`t${f.slice(0, -5)}`, resolve(import.meta.dirname, f)]));
+const themePages = Object.fromEntries(readdirSync(import.meta.dirname).filter((f) => /^(\d+|audio)\.html$/.test(f)).map((f) => [`t${f.slice(0, -5)}`, resolve(import.meta.dirname, f)]));
 
 // Relative base so the build works on GitHub Pages under /<repo>/
 export default defineConfig({

@@ -8,13 +8,15 @@ import { startStepper } from './stepper';
 import { getStops, isBusy } from './engine';
 import { createClosing } from './closing';
 import { mountMenu } from './menu';
-// // SOUND OFF (Dec 2026): kept for a final decision; uncomment to bring it back. (the bar, the music and every effect live in src/sound.ts)
-// import { mountAudioBar } from './sound';
+// Sound: only audio.html (<html data-audio>, or ?audio) mounts the bar; the rest stay silent
+// (the bar, the music and every effect live in src/sound.ts)
+import { mountAudioBar } from './sound';
 
 // Menu first: the intro fades its button in
 mountMenu('story');
 // The black bar along the bottom with Audio on/off (off at first)
-// mountAudioBar();
+if (new URLSearchParams(location.search).has('audio')) document.documentElement.dataset.audio = '';
+if (document.documentElement.hasAttribute('data-audio')) mountAudioBar();
 
 const closingSection = document.querySelector<HTMLElement>('#closing')!;
 // Intro, chapter openers and chart placeholders go before the closing (it measures its offset)
