@@ -6,17 +6,18 @@
  *   thunder   the cut to the man's silhouette on black (chapter 05)
  *   roar      the last tiger appearing (frame 105). "angry-tiger" by schots, CC0
  *             (freesound.org/people/schots/sounds/439280, via Wikimedia Commons)
- * Music: the spy-jazz sketch (16 bars, 126 bpm) in a loop. Music and roar are
+ * Music: "Whispers of the Strings" by JumpingBunny (Pixabay, Pixabay Content License),
+ * made into a loop: its last 4 s crossfade into its start (61.5 s).
+ * (the earlier spy-jazz sketch, 16 bars at 126 bpm, is kept in assets/audio/spy-loop.mp3) Music and roar are
  * downloaded only once the reader turns the sound on. Effects duck the music for a moment.
  *
  * The reader's click on the button is what lets the browser play sound.
  */
-import musicUrl from './assets/audio/spy-loop.mp3?url';
+import musicUrl from './assets/audio/whispers-loop.mp3?url';
 import roarUrl from './assets/audio/tiger-roar.mp3?url';
 
-const MUSIC_VOL = 0.32;
+const MUSIC_VOL = 0.5; // the strings are softer than the spy loop was (0.32)
 const ROAR_VOL = 1;
-const LOOP_S = (16 * 4 * 60) / 126; // 16 bars at 126 bpm
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -45,7 +46,7 @@ async function startMusic() {
   music.buffer = musicBuf;
   music.loop = true;
   music.loopStart = 0;
-  music.loopEnd = Math.min(LOOP_S, musicBuf.duration);
+  music.loopEnd = musicBuf.duration; // the whole file: it is already a seamless loop
   music.connect(musicGain);
   const t = ctx.currentTime;
   musicGain.gain.cancelScheduledValues(t);
