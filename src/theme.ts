@@ -15,6 +15,10 @@ type Theme = {
   page: string; ink: string; red: string;
   /** tigers (walker, closing, menu): body, lines, white patches */
   tiger: [string, string, string];
+  /** the shot's ink splash (the original red when not given) */
+  splash?: string;
+  /** the last tiger ("A tiger should never die…"), when it differs from the others */
+  endTiger?: [string, string, string];
   /** intro head: lines (the silhouette shows through as lines) and fill, or a gradient */
   head: { lines: string; fill: string | [string, string]; clip: boolean };
   /** original colour → theme colour, for charts and drawings */
@@ -70,7 +74,10 @@ const THEMES: Record<string, Theme> = {
   },
   '2029': {
     page: '#ff571f', ink: '#000224', red: '#000224',
-    tiger: ['#000224', '#e24f1d', '#000224'],
+    tiger: ['#ec3b00', '#000224', '#f7ffae'], // the same tigers as 2028 (walk, shot, map, closing, menu)
+    splash: '#000224', // the shot in the page's dominant navy
+    // the last tiger as it shows in 2028 (there its white patches darken into the orange ground)
+    endTiger: ['#ec3b00', '#000224', '#ec3b00'],
     head: { lines: '#e24f1d', fill: '#000224', clip: false },
     map: { ...WARM_DATA('#000224'), '#111': '#000224', '#fff': '#fff' },
   },
@@ -101,7 +108,7 @@ export function c(hex: string): string {
 export const PAGE = T?.page ?? '#f7ffae';
 export const INK = T?.ink ?? '#111';
 
-export type TintKind = 'tiger' | 'ink' | 'red' | 'head';
+export type TintKind = 'tiger' | 'end' | 'ink' | 'red' | 'head';
 
 /** Recolours an SVG drawing for the theme */
 export function tint(svg: string, kind: TintKind): string {
@@ -111,8 +118,8 @@ export function tint(svg: string, kind: TintKind): string {
       const to = table[col.toLowerCase()];
       return to ? `${attr}="${to}"` : m;
     });
-  if (kind === 'tiger') {
-    const [body, lines, white] = T.tiger;
+  if (kind === 'tiger' || kind === 'end') {
+    const [body, lines, white] = kind === 'end' ? T.endTiger ?? T.tiger : T.tiger;
     return swap({ '#ff2400': body, '#000000': lines, black: lines, '#000': lines, '#ffffff': white, white, '#fff': white });
   }
   if (kind === 'ink') {
@@ -121,7 +128,8 @@ export function tint(svg: string, kind: TintKind): string {
       '#ffffff': T.page, white: T.page, '#fff': T.page, '#ff2400': c('#e2560c'),
     });
   }
-  if (kind === 'red') return swap({ '#e52316': T.red });
+  // the splash comes inlined by Vite (single quotes), so this one matches either quote
+  if (kind === 'red') return T.splash ? svg.replace(/fill=(["'])#e52316\1/gi, `fill="${T.splash}"`) : swap({ '#e52316': T.red });
   // head: the black silhouette gives the lines; the two gradient fills become the theme's fill
   let s = svg.replace('fill="black"', `fill="${T.head.lines}"`);
   if (typeof T.head.fill === 'string') s = s.replace(/fill="url\(#paint[01][^"]*\)"/g, `fill="${T.head.fill}"`);

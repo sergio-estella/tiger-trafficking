@@ -63,7 +63,7 @@ export function createClosing(section: HTMLElement): ClosingApi {
   const controls = stage.querySelectorAll<HTMLElement>('.final__controls');
   const endTiger = stage.querySelector<HTMLElement>('.final__tiger')!;
   endTiger.innerHTML = `<img src="${endTigerUrl}" alt="" draggable="false" />`;
-  retint(endTiger.querySelector('img')!, endTigerUrl, 'tiger');
+  retint(endTiger.querySelector('img')!, endTigerUrl, 'end');
   // the mask is measured in px of the tiger's box, which runs far off the right of the screen:
   // fully shut, and open as far as the screen's right edge (then fully open, nothing to cut)
   // (the drawing starts 13% into its box: the mask starts there, so no step uncovers empty space)

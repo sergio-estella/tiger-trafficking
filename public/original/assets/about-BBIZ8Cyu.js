@@ -1,0 +1,1 @@
+import{t as e}from"./menu-CbEIFXnV.js";e(`about`);
