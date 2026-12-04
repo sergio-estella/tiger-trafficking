@@ -20,6 +20,7 @@ a:hover { text-decoration-thickness: 3px; }
 .about-brand { font-size: 20px; }
 .about-back { font: 700 15px var(--body); text-decoration: none; }
 .about-back:hover { text-decoration: underline; }
+.about-signature { margin: 0; font: 400 14px var(--body); }
 
 .about { max-width: 980px; padding: 4vh 6vw 8vh; margin: 0 auto 0 max(6vw, calc((100vw - 1240px) / 2)); }
 .about__title { margin: 0 0 18px; font-size: clamp(56px, 9vw, 132px); line-height: 0.9; }
@@ -57,6 +58,7 @@ li { margin-bottom: 8px; }
 @media (max-width: 760px) {
   body { font-size: 16px; }
   .about { margin: 0; }
+  .about-foot { flex-direction: column; align-items: flex-start; gap: 12px; }
   .about__sources, .about__defs, .about__charts, .about__files li { grid-template-columns: 1fr; }
   .about__sources dd, .about__defs dd { margin-bottom: 8px; }
   .about__table { font-size: 13px; }

@@ -749,9 +749,12 @@ html[data-theme] {
 /* the head in the letters, 20 % smaller */
 :is([data-theme="2028"], [data-theme="2029"]) .intro__title--head { background-size: min(46.3vw, 83.2vh) auto; }
 
-/* the last sentence doubled: two copies 1 px down-left and 1 px down-right, in navy (2028) or in red (2029) */
-[data-theme="2028"] .final__sentence { text-shadow: -1px 1px 0 #000224, 1px 1px 0 #000224; }
-[data-theme="2029"] .final__sentence { text-shadow: -1px 1px 0 #ff571f, 1px 1px 0 #ff571f; }
+/* the last screen: the sentence and its controls in the mode's colour, navy in dark (2028), red in
+   light (2029); under the sentence, two white copies 1 px down-left and 1 px down-right */
+[data-theme="2028"] :is(.final__sentence, .final__controls .ctl) { color: #000224; }
+[data-theme="2029"] :is(.final__sentence, .final__controls .ctl) { color: #ff571f; }
+:is([data-theme="2028"], [data-theme="2029"]) .final__sentence { text-shadow: -1px 1px 0 #fff, 1px 1px 0 #fff; }
+:is([data-theme="2028"], [data-theme="2029"]) .ctl:focus-visible { outline-color: currentColor; }
 
 /* the hexagons (chapter 06 and the dashboard) leave the original's yellow for the lightest colour of
    the faces (paws): peach on navy, a paler peach on orange; with no seizures, the page colour */
