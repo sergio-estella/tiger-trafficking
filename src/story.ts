@@ -217,8 +217,6 @@ function buildIntro(): HTMLElement {
 
   // Storyboard frames are 1440×900; map them to the screen as "cover"
   const k = () => Math.max(vw() / 1440, vh() / 900);
-  const fx = (x: number) => (vw() - 1440 * k()) / 2 + x * k();
-  const fy = (y: number) => (vh() - 900 * k()) / 2 + y * k();
   const portrait = () => vh() > vw();
   // Walking tiger: 390×195 at the bottom (frames 11–12); bigger on phones
   const tigerW = () => (portrait() ? vw() * 0.62 : 390 * k());

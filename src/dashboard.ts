@@ -66,7 +66,6 @@ function yearScale(W: number) {
   const band = 50.4 * s;
   return { band, x: (i: number) => (200 + 50.4 * i) * s, left: 150 * s, right: (200 + 50.4 * 25.5) * s };
 }
-const EVENT_YEARS = Object.keys(EVENTS).map(Number);
 const EVENT_SHORT: Record<number, string> = { 2010: 'Global Tiger Summit', 2016: 'Tiger Temple raid', 2020: 'COVID-19' };
 
 /** Year guides and event columns behind a yearly chart */
@@ -569,7 +568,7 @@ const dimYears = (marks: SVGElement[][], i: number | null) => marks.forEach((m, 
 
 // ================================================================== 10 · where the tiger still lives
 {
-  const { el, body } = section('map', 'Where the tiger still lives — and where it is gone', 'Wild tigers: 2023 estimate (Global Tiger Forum). Seizures and tigers seized: January 2000 – June 2025 (TRAFFIC).');
+  const { body } = section('map', 'Where the tiger still lives — and where it is gone', 'Wild tigers: 2023 estimate (Global Tiger Forum). Seizures and tigers seized: January 2000 – June 2025 (TRAFFIC).');
   // the story's map, its card and its legend (Map layers), as big as the page column allows
   body.innerHTML = `
     <div class="dash-map">

@@ -41,7 +41,7 @@ export function buildFaces(): HTMLElement {
       <h2 class="faces__title display" id="faces-title">One face per year</h2>
       <p class="faces__lede">Each cell of the head is one kind of tiger part, sized by the seizures that contained it (2000 – June 2025).</p>
       <div class="faces__labels"></div>
-      <svg class="faces__svg" aria-hidden="true"></svg>
+      <svg class="faces__svg" role="group" aria-label="Tigers seized by year"></svg>
       <p class="faces__note" hidden></p>
     </div>`;
   const stage = section.querySelector<HTMLElement>('.faces__stage')!;
@@ -112,7 +112,6 @@ export function buildFaces(): HTMLElement {
     svg.append(rowG, yearLeader);
     const maxS = Math.max(...years.map((y) => y.seizures));
     const perRow = portrait() ? 13 : years.length;
-    const rows = Math.ceil(years.length / perRow);
     const x0 = portrait() ? W * 0.06 : W * 0.12, x1 = portrait() ? W * 0.94 : W * 0.86;
     const step = (x1 - x0) / perRow;
     const maxW = Math.min(step * 0.95, portrait() ? 30 : 46);

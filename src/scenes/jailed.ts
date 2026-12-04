@@ -11,7 +11,7 @@
  */
 import { gsap } from 'gsap';
 import { registerScene } from '../engine';
-import { EVENTS, parseCsv, years } from '../data/series';
+import { EVENTS, years } from '../data/series';
 import { svgEl } from '../charts/faces';
 import { placeTip } from '../tip';
 import { COUNTRIES, jailedRows, jailedTotals as totals, jailedGrand as grand, peakNote } from '../data/jailed';

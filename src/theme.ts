@@ -110,8 +110,7 @@ export function c(hex: string): string {
   if (!T) return hex;
   return T.map[hex.toLowerCase()] ?? hex;
 }
-/** Page and ink of the theme (the original's when not themed) */
-export const PAGE = T?.page ?? '#f7ffae';
+/** Ink of the theme (the original's when not themed) */
 export const INK = T?.ink ?? '#111';
 
 export type TintKind = 'tiger' | 'end' | 'ink' | 'part' | 'red' | 'head';
@@ -156,7 +155,7 @@ export const headClipped = true; // every theme: inside the letters, as in the o
 
 const blobs = new Map<string, Promise<string>>();
 /** A themed copy of an SVG served by URL, as a blob URL (the same URL when not themed) */
-export function tintUrl(url: string, kind: TintKind): Promise<string> {
+function tintUrl(url: string, kind: TintKind): Promise<string> {
   if (!T) return Promise.resolve(url);
   const key = kind + url;
   if (!blobs.has(key)) {

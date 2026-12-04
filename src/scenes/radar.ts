@@ -38,7 +38,7 @@ export function buildRadar(): HTMLElement {
       <header class="radar__head">
         <h2 class="radar__title display" id="radar-title">What is trafficked</h2>
         <p class="radar__lede">Each shape = what the seizures were made of: share (%) of each part among all part appearances in the period. Square-root radial scale.</p>
-        <ul class="radar__legend">
+        <ul class="radar__legend" role="group" aria-label="Periods">
           ${periods.map((p, i) => `<li tabindex="0" data-i="${i}"><span style="--c:${PERIOD_COLORS[i]}"></span><strong>${p.label}${i === periods.length - 1 ? '*' : ''}</strong><small>${p.total.toLocaleString('en-GB')} appearances</small></li>`).join('')}
         </ul>
       </header>
@@ -98,6 +98,7 @@ export function buildRadar(): HTMLElement {
   }
   const pin = (i: number | null) => { pinned = i; highlight(i); };
   legendItems.forEach((li, i) => {
+    li.setAttribute('role', 'button');
     li.setAttribute('aria-pressed', 'false');
     li.addEventListener('pointerenter', (e) => { if (explorable && e.pointerType === 'mouse') highlight(i); });
     li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') highlight(pinned); });

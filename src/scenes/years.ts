@@ -68,7 +68,7 @@ export function buildYears(): HTMLElement {
           <li data-for="whole"><span class="is-hatch"></span>live tigers</li>
         </ul>
       </header>
-      <svg class="years__svg" aria-hidden="true"></svg>
+      <svg class="years__svg" role="group" aria-label="Seizures by year"></svg>
       <div class="years__tip" hidden></div>
       <svg class="years__wipe" aria-hidden="true"><path fill-rule="evenodd" /></svg>
     </div>`;

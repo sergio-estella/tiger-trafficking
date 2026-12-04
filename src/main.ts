@@ -21,6 +21,8 @@ if (document.documentElement.hasAttribute('data-audio')) mountAudioBar();
 const closingSection = document.querySelector<HTMLElement>('#closing')!;
 // Intro, chapter openers and chart placeholders go before the closing (it measures its offset)
 buildStory(closingSection);
+// Shown only now: painted alone at the top before the story was built above it, then shoved down (a big layout shift)
+document.documentElement.classList.add('is-built');
 const map = createMap(closingSection.querySelector<HTMLElement>('.map')!);
 const closing = createClosing(closingSection);
 // <html class="in-closing"> from chapter 07 on (2028 recolours the audio bar and the menu tab there)

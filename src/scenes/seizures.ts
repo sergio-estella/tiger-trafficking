@@ -17,17 +17,14 @@
  */
 import { gsap } from 'gsap';
 import { registerScene } from '../engine';
-import { parseCsv } from '../data/series';
 import { svgEl } from '../charts/faces';
 import { drawHexmap, range, MOBILE_BOX, type Hexmap } from '../charts/hexmap';
-import countriesCsv from '../data/data_countries.csv?raw';
 import { stageH } from '../viewport';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS = 12;
 const vw = () => window.innerWidth;
 const vh = stageH; // the screen above the audio bar, if any (src/viewport.ts)
-const fmt = new Intl.NumberFormat('en-GB');
 
 export function buildSeizures(): HTMLElement {
   const section = document.createElement('section');
@@ -37,7 +34,7 @@ export function buildSeizures(): HTMLElement {
   section.setAttribute('aria-label', 'Seizures recorded by country, 2020 – June 2025');
   section.innerHTML = `
     <div class="scene__stage seizures__stage">
-      <svg class="seizures__svg" aria-hidden="true"></svg>
+      <svg class="seizures__svg" role="group" aria-label="Seizures by country, hexagon map"></svg>
       <div class="seizures__card" hidden></div>
       <svg class="seizures__blood" aria-hidden="true"></svg>
     </div>`;

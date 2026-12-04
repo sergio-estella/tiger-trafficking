@@ -19,8 +19,8 @@
  */
 import { gsap } from 'gsap';
 import { markBusy, registerStops } from './engine';
-// The tigers are drawn as images: their articulated rig (src/tigers.ts) is kept for later but no
-// longer animated, and an <img> is far cheaper to move and resize than a live SVG with clip paths.
+// The tigers are drawn as images: an <img> is far cheaper to move and resize than a live SVG with clip paths
+// (their layered sources, with an articulated rig once animated, are in assets-src/tigers).
 import frontalUrl from './assets/tigers/tigre-frontal-capas.svg?url';
 import profileUrl from './assets/tigers/tigre-perfil-capas.svg?url';
 // Sound effects: silent unless the audio bar is mounted (audio.html) and on

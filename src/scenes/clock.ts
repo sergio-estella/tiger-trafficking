@@ -36,7 +36,7 @@ export function buildClock(): HTMLElement {
   section.innerHTML = `
     <div class="scene__stage clock__stage">
       <h2 class="clock__head display">The trafficking clock</h2>
-      <svg class="clock__svg" aria-hidden="true"></svg>
+      <svg class="clock__svg" role="group" aria-label="Seizures by year, clock chart"></svg>
       <ul class="clock__legend"></ul>
       <p class="clock__note">All rings read on the same radius: one year = one slice. Rings are drawn to their own scale. 2025 = January–June (dashed).</p>
       <div class="clock-card" hidden></div>

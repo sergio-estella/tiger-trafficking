@@ -196,7 +196,7 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   // hexagons
   hexGs = range.map((c, ci) => {
     const [px, py] = at(c.pos);
-    const g = svgEl('g', { class: 'seizures__hex', transform: `translate(${px} ${py}) scale(${S})`, tabindex: 0, role: 'button', 'aria-label': `${c.name}: ${c.seizures} seizures` });
+    const g = svgEl('g', { class: 'seizures__hex', transform: `translate(${px} ${py}) scale(${S})`, tabindex: 0, role: 'button' }); // named by its two texts
     const inner = svgEl('g', { class: 'seizures__hex-in' });
     const clip = svgEl('clipPath', { id: `seiz-clip-${ci}` });
     clip.append(svgEl('path', { d: hexPath(49) }));

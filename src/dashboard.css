@@ -212,7 +212,7 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 :is([data-theme="2028"], [data-theme="2029"]) .dash-tip { background: var(--salmon); color: #000224; }
 :is([data-theme="2028"], [data-theme="2029"]) .dash-tip :is(strong, small, dt, .dash-tip__event) { color: #000224; }
 [data-theme="2028"] { --teal-text: #3fb8a5; }
-[data-theme="2029"] { --teal-text: #0b3d4a; }
+[data-theme="2029"] { --teal-text: #04262e; } /* darker than #0b3d4a, which fell short of AA (3.7:1) on the orange hero */
 /* dark: the small texts in salmon, as in the story */
 [data-theme="2028"] :is(.dash-small, .dash-year, .dash-tick, .dash-note, .dash-legend, .dash-sub p, .dash-hero__key, .dash-hero__data,
   .dash-seized__legend span, .dash-seized__legend small, .dash-clock__legend, .dash-periods li small, .dash-readings li, .dash-radars__item small, .dash-foot) { color: var(--salmon); fill: var(--salmon); }

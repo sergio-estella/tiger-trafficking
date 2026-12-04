@@ -62,6 +62,7 @@ button { font: inherit; color: inherit; }
 /* ------------------------------------------------------------------ closing */
 /* 100vh stage + 90vh chapter text scrolling out + 150vh explorable map + 100vh runway */
 .closing { position: relative; height: 440vh; }
+html:not(.is-built) .closing { display: none; } /* until the story is built before it (src/main.ts) */
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--red); }
 
 .map { position: absolute; inset: 0; }
