@@ -136,6 +136,19 @@ button { font: inherit; color: inherit; }
 }
 .hint svg { width: 90px; height: auto; fill: none; stroke: var(--pale); stroke-width: 1.5; animation: hint-bob 1.6s ease-in-out infinite; }
 @keyframes hint-bob { 50% { transform: translateY(6px); } }
+/* "Scroll down" answers the pointer: hover or focus shows how to move through the story (src/navtip.ts) */
+.hint, .intro__hint { pointer-events: auto; cursor: help; }
+.hint:focus-visible, .intro__hint:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.navtip {
+  position: fixed; z-index: 65; width: min(340px, calc(100vw - 24px)); padding: 12px 14px;
+  background: var(--black); color: var(--on-black); font: 400 13px/1.45 var(--body); pointer-events: none;
+}
+.navtip[hidden] { display: none; }
+.navtip strong { display: block; margin-bottom: 6px; font: 700 15px var(--slab); }
+.navtip p { margin: 0 0 6px; }
+.navtip p:last-child { margin: 0; }
+.navtip kbd { font: 700 11px 'Roboto Mono', ui-monospace, monospace; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; white-space: nowrap; }
+:is([data-theme="2028"], [data-theme="2029"]) .navtip { background: var(--salmon); color: #000224; }
 
 /* ------------------------------------------------------------------ jump */
 .burst { position: absolute; top: 0; left: 0; pointer-events: none; opacity: 0; visibility: hidden; }
@@ -561,7 +574,7 @@ html, body { background: var(--pale); }
 .has-focus .seizures__thread.is-on { opacity: 1; }
 .seizures__hex, .seizures__tag { outline: none; }
 .is-explorable .seizures__hex, .is-explorable .seizures__tag { cursor: pointer; }
-.seizures__hex-fill { fill: var(--yellow); }
+.seizures__hex-fill { fill: var(--hex, var(--yellow)); } /* --hex: the hexagons' colour (yellow in the original) */
 .seizures__hex-line { fill: none; stroke-width: 2.5; }
 .seizures__hex-in { transition: opacity 0.15s; }
 .has-focus .seizures__hex:not(.is-on) .seizures__hex-in { opacity: 0.35; }
@@ -571,14 +584,14 @@ html, body { background: var(--pale); }
 .seizures__name, .seizures__n { font: 700 10.5px var(--body); fill: var(--black); paint-order: stroke; stroke: var(--halo); stroke-width: 3px; stroke-linejoin: round; }
 .seizures__hex-fill.is-zero ~ .seizures__name, .seizures__hex-fill.is-zero ~ .seizures__n { stroke: none; }
 .seizures__w { font: 400 10px var(--body); fill: var(--black); }
-.seizures__tag rect { fill: var(--yellow); stroke: var(--black); stroke-width: 1.2; }
+.seizures__tag rect { fill: var(--hex, var(--yellow)); stroke: var(--black); stroke-width: 1.2; }
 .seizures__tag text { font: 700 14px var(--body); fill: var(--on-yellow); }
 .seizures__hint { font: italic 400 14px var(--body); fill: var(--note); }
 .seizures__yleader { fill: none; stroke: var(--black); stroke-width: 1.2; pointer-events: none; }
 .seizures__card.is-year { width: 210px; }
 .seizures__hex-fill.is-zero { fill: var(--extinct-land); }
 .seizures__tag.is-on rect { fill: var(--black); }
-.seizures__tag.is-on text { fill: var(--yellow); }
+.seizures__tag.is-on text { fill: var(--hex, var(--yellow)); }
 .has-focus .seizures__tag:not(.is-on) { opacity: 0.4; }
 .seizures__h { font: 700 18px var(--slab); fill: var(--black); }
 .seizures__how-t { font: 400 14px var(--body); fill: var(--black); }
@@ -603,7 +616,7 @@ html, body { background: var(--pale); }
 .seizures__close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0; background: none; border: 0; cursor: pointer; }
 .seizures__close svg { width: 100%; height: 100%; fill: none; stroke: var(--on-black); stroke-width: 2; }
 .is-narrow .seizures__tag text { font-size: 12px; }
-.is-narrow .seizures__tag.is-on rect { fill: var(--yellow); stroke-width: 2; }
+.is-narrow .seizures__tag.is-on rect { fill: var(--hex, var(--yellow)); stroke-width: 2; }
 .is-narrow .seizures__tag.is-on text { fill: var(--black); }
 .is-narrow .seizures__tag:not(.is-on) rect { stroke: rgba(17, 17, 17, 0.3); }
 .is-narrow .seizures__hint { font-size: 12px; }
@@ -687,7 +700,7 @@ html[data-theme] {
 [data-theme] .clock__ring-name, [data-theme] .seizures__note, [data-theme] .seizures__how-t { fill: var(--black); }
 [data-theme] .clock__note, [data-theme] .years__chart-note { opacity: 0.85; }
 /* the hexagon labels sit on the hexagons: their outline takes the hexagon colour */
-[data-theme] .seizures__name, [data-theme] .seizures__n { stroke: var(--yellow); }
+[data-theme] .seizures__name, [data-theme] .seizures__n { stroke: var(--hex, var(--yellow)); }
 /* dark themes: the ink is light, so the words on the yellow hexagons go dark */
 [data-theme="108"] :is(.seizures__name, .seizures__n, .seizures__w),
 [data-theme="109"] :is(.seizures__name, .seizures__n, .seizures__w),
@@ -697,14 +710,6 @@ html[data-theme] {
    the two versions picked to finish the story. --salmon: a white with a touch of salmon
    ("blanco asalmonado"), for small texts, the country card, the shot (2028) and PEOPLE JAILED */
 [data-theme="2028"], [data-theme="2029"] { --salmon: #ffede4; }
-html[data-theme="2028"] {
-  --menu-bg: #000224; --menu-ink: var(--salmon); --menu-box: #ec3b00; --menu-box-ink: #000224;
-  --menu-cur: var(--salmon); --menu-cur-ink: #000224; --menu-hover: #ff6a3d;
-}
-html[data-theme="2029"] {
-  --menu-bg: #ff571f; --menu-ink: #000224; --menu-box: #000224; --menu-box-ink: #ff571f;
-  --menu-cur: var(--salmon); --menu-cur-ink: #000224; --menu-hover: #1c2160;
-}
 /* the last tiger as drawn (orange, navy stripes, pale patches), not darkened into the ground */
 [data-theme="2028"] .final__tiger, [data-theme="2029"] .final__tiger { mix-blend-mode: normal; }
 /* the country card on the map: salmon, not the colour of the sea under it (the legend stays as it is) */
@@ -743,6 +748,27 @@ html[data-theme="2029"] {
 
 /* the head in the letters, 20 % smaller */
 :is([data-theme="2028"], [data-theme="2029"]) .intro__title--head { background-size: min(46.3vw, 83.2vh) auto; }
+
+/* the last sentence doubled: two copies 1 px down-left and 1 px down-right, in navy (2028) or in red (2029) */
+[data-theme="2028"] .final__sentence { text-shadow: -1px 1px 0 #000224, 1px 1px 0 #000224; }
+[data-theme="2029"] .final__sentence { text-shadow: -1px 1px 0 #ff571f, 1px 1px 0 #ff571f; }
+
+/* the hexagons (chapter 06 and the dashboard) leave the original's yellow for the lightest colour of
+   the faces (paws): peach on navy, a paler peach on orange; with no seizures, the page colour */
+[data-theme="2028"] { --hex: #f7c6a4; --hex-hatch: #fb9629; --hex-hatch-line: #000224; } /* hatching: the faces' skull orange */
+[data-theme="2029"] { --hex: #ffd9c4; --hex-hatch: #ffb347; --hex-hatch-line: #000224; }
+:is([data-theme="2028"], [data-theme="2029"]) .seizures__hex-fill.is-zero { fill: var(--pale); }
+:is([data-theme="2028"], [data-theme="2029"]) :is(.seizures__hex-fill.is-zero ~ .seizures__name, .seizures__hex-fill.is-zero ~ .seizures__n) { fill: var(--black); }
+
+/* 2029: from chapter 07 on the ground is navy: the audio bar and the menu tab go orange there */
+[data-theme="2029"].in-closing .audio-bar { background: #ff571f; }
+[data-theme="2029"].in-closing .audio-bar__btn { color: #000224; }
+[data-theme="2029"].in-closing .menu-btn svg path { fill: #ff571f; }
+[data-theme="2029"].in-closing .menu-btn__label { color: #000224; }
+/* 2029: on the map, every white goes salmon (names, circle outlines, the "no wild tigers" key) */
+[data-theme="2029"] .map__label { fill: var(--salmon); }
+[data-theme="2029"] :is(.marker--wild, .marker--extinct circle, .marker--extinct path) { stroke: var(--salmon); }
+[data-theme="2029"] .sw--none { background: var(--salmon); }
 
 /* 2029: the circles that open year by year and the trafficking clock, in the navy */
 [data-theme="2029"] .years__wipe path, [data-theme="2029"] .clock__disc { fill: #000224; }

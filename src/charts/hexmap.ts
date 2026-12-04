@@ -146,7 +146,7 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   const S = mobile ? 1 : 1.35;
   const at = (p: [number, number]): [number, number] => (mobile ? p : [700 + S * (p[0] - 679), 520 + S * (p[1] - 567)]);
   const defs = svgEl('defs');
-  defs.innerHTML = `<pattern id="seiz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${tc('#f6dd3c')}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${tc('#5a4a10')}" stroke-width="1.6"/></pattern>`;
+  defs.innerHTML = `<pattern id="seiz-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill: var(--hex-hatch, ${tc('#f6dd3c')})"/><line x1="0" y1="0" x2="0" y2="6" style="stroke: var(--hex-hatch-line, ${tc('#5a4a10')})" stroke-width="1.6"/></pattern>`;
   root.append(defs);
 
   // threads first (under the hexagons); none on phones
@@ -227,7 +227,7 @@ function bind(g: SVGGElement, sel: { country?: number; year?: number }) {
   // phones: under the hexagons, smaller
   const how = svgEl('g', { class: 'seizures__how', transform: mobile ? `translate(${MOBILE_BOX.x + 16} 800) scale(0.8)` : 'translate(150 100)' });
   how.innerHTML = `<text class="seizures__h">How to read each hexagon</text>
-    <g transform="translate(42 76)"><path d="${hexPath(38)}" fill="${tc('#ffdd03')}" stroke="${tc('#e2560c')}" stroke-width="2.5"/>
+    <g transform="translate(42 76)"><path d="${hexPath(38)}" style="fill: var(--hex, ${tc('#ffdd03')})" stroke="${tc('#e2560c')}" stroke-width="2.5"/>
       <clipPath id="seiz-clip-how"><path d="${hexPath(37)}"/></clipPath>
       <rect x="-38" y="14" width="76" height="24" fill="url(#seiz-hatch)" clip-path="url(#seiz-clip-how)"/>
       <circle r="11" class="seizures__wild"/></g>

@@ -28,6 +28,7 @@ import { roar } from './sound';
 import endTigerUrl from './assets/tigers/tigre-escorzo.svg?url';
 import { retint } from './theme';
 import { stageH } from './viewport';
+import { attachNavTip } from './navtip';
 
 const MAP_IN_VH = 0.9;     // the chapter text has scrolled out (92_C): the map fades in
 const MAP_HOLD_VH = 1.5;   // scroll length of the explorable map before the trigger
@@ -52,6 +53,7 @@ export function createClosing(section: HTMLElement): ClosingApi {
   const stage = section.querySelector<HTMLElement>('.stage')!;
   const map = stage.querySelector<HTMLElement>('.map')!;
   const hint = stage.querySelector<HTMLElement>('.hint')!;
+  attachNavTip(hint);
   const cover = stage.querySelector<HTMLElement>('.red-cover')!;
   const frontalEl = stage.querySelector<HTMLElement>('.tiger--frontal')!;
   const burstEl = stage.querySelector<HTMLElement>('.burst')!;
@@ -110,7 +112,8 @@ export function createClosing(section: HTMLElement): ClosingApi {
   function revealSentence(edgeX: number) {
     const r = sentence.getBoundingClientRect();
     const hidden = Math.min(r.width, Math.max(0, r.right - edgeX));
-    sentence.style.clipPath = `inset(-10% ${hidden}px -10% -2%)`;
+    // fully shown: a few px of room on the right, for the offset copies of 2028 / 2029 (styles.css)
+    sentence.style.clipPath = `inset(-10% ${hidden > 0 ? hidden : -4}px -10% -2%)`;
   }
 
   function profileGeometry() {

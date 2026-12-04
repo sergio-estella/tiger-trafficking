@@ -23,7 +23,7 @@ import { placeTip, type Side } from './tip';
 import headUrl from './assets/tiger-head.svg?url';
 import keyCsv from './data/key_figures.csv?raw';
 import legendCsv from './data/parts_head_legend.csv?raw';
-import { c as tc } from './theme';
+import { c as tc, retint } from './theme';
 
 mountMenu('dashboard');
 
@@ -133,6 +133,7 @@ function widget(el: HTMLElement, render: (w: number) => void) {
     </h1>
     <p class="dash-hero__data">Data: TRAFFIC · Skin and Bones (2022, 2025) · Global Tiger Forum (2023)</p>
 `;
+  retint(hero.querySelector<HTMLElement>('.dash-hero__head')!, headUrl, 'head'); // the head in the theme's colours
   root.append(hero);
 }
 

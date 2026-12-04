@@ -1,4 +1,5 @@
-/* Dashboard: pale page, black text; same faces as the story (on top of styles.css) */
+/* Dashboard: pale page, black text; same faces as the story (on top of styles.css).
+   Colours through the story's variables, so the light (2029) and dark (2028) themes recolour it. */
 html, body.dash-page { background: var(--pale); color: var(--black); }
 body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-page a { color: inherit; }
@@ -35,9 +36,9 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-hero { padding: 48px 3vw 8px; text-align: center; }
 .dash-hero__lines { max-width: 34em; margin: 0 auto; display: grid; gap: 0.2em; font: 400 calc(var(--display-size) * 0.42)/1.25 var(--display); } /* as the story's chapter texts */
 .dash-hero__lines b, .dash-hero__lines strong, .dash-block__text strong { font-weight: 700; } /* bold runs, as in the story */
-.is-red { color: #9e220a; }
-.is-green { color: #24520f; }
-.is-teal { color: #0b5a50; }
+.is-red { color: var(--extinct); }
+.is-green { color: var(--green); }
+.is-teal { color: var(--teal-text, #0b5a50); }
 .dash-hero__title span { letter-spacing: -0.05em; } /* per word, as the story's title */
 .dash-hero__title > span { padding-right: 0.05em; } /* the last letter overhangs its box */
 .dash-hero__title { margin: 20px 0 0; display: grid; justify-items: center; color: var(--black);
@@ -56,43 +57,43 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-hero__key { margin: 6px 0 0; font: 700 12px var(--body); text-transform: uppercase; color: var(--note); }
 
 /* ------------------------------------------------------------ shared marks */
-.dash-guide { stroke: #e8cf2a; stroke-width: 1; }
-.dash-event { fill: #f6dd3c; opacity: 0.7; }
-.dash-event-label { font: 700 11px var(--body); fill: #8a1c06; }
-.dash-grid { stroke: #e8cf2a; stroke-width: 1; }
-.dash-tick { font: 400 11px var(--body); fill: #5a5030; }
-.dash-year, .dash-small { font: 400 11px var(--body); fill: #111; }
-.dash-row-title { font: 700 16px var(--slab); fill: #111; }
-.dash-value { font: 700 12px 'Roboto Mono', ui-monospace, monospace; fill: #111; }
-.dash-value.is-hl { paint-order: stroke; stroke: var(--yellow); stroke-width: 4px; }
-.dash-ann { font: 700 12px var(--body); fill: #111; }
-.dash-ann.is-red { fill: #9e220a; }
-.dash-bar { stroke: #111; stroke-width: 0.7; transition: opacity 0.15s; }
+.dash-guide { stroke: var(--grid); stroke-width: 1; }
+.dash-event { fill: var(--event-col); opacity: 0.7; }
+.dash-event-label { font: 700 11px var(--body); fill: var(--event-text); }
+.dash-grid { stroke: var(--grid); stroke-width: 1; }
+.dash-tick { font: 400 11px var(--body); fill: var(--tick); }
+.dash-year, .dash-small { font: 400 11px var(--body); fill: var(--black); }
+.dash-row-title { font: 700 16px var(--slab); fill: var(--black); }
+.dash-value { font: 700 12px 'Roboto Mono', ui-monospace, monospace; fill: var(--black); }
+.dash-value.is-hl { paint-order: stroke; stroke: var(--halo); stroke-width: 4px; }
+.dash-ann { font: 700 12px var(--body); fill: var(--black); }
+.dash-ann.is-red { fill: var(--extinct); }
+.dash-bar { stroke: var(--black); stroke-width: 0.7; transition: opacity 0.15s; }
 .dash-bar.is-partial { stroke-dasharray: 3 2; fill-opacity: 0.6; }
-.dash-tile { stroke: #111; stroke-width: 0.7; transition: opacity 0.15s; }
-.dash-tile-n { font: 700 11px var(--body); fill: #111; pointer-events: none; }
+.dash-tile { stroke: var(--black); stroke-width: 0.7; transition: opacity 0.15s; }
+.dash-tile-n { font: 700 11px var(--body); fill: var(--black); pointer-events: none; }
 .dash-tile-n.is-light { fill: #fff; }
-.dash-dot { fill: #111; transition: opacity 0.15s; }
-.dash-dot.is-partial { fill: none; stroke: #111; stroke-dasharray: 2 1.5; }
+.dash-dot { fill: var(--black); transition: opacity 0.15s; }
+.dash-dot.is-partial { fill: none; stroke: var(--black); stroke-dasharray: 2 1.5; }
 .dash-dot2, .dash-stem { transition: opacity 0.15s; }
 .dash-dot2.is-partial { opacity: 0.45; }
-.dash-stem { stroke: #6b5a2a; stroke-width: 1; }
+.dash-stem { stroke: var(--tick); stroke-width: 1; }
 .dash-stem.is-partial { opacity: 0.4; }
-.dash-box { fill: none; stroke: #111; stroke-width: 2; }
-.dash-nodata { fill: none; stroke: #5a5030; stroke-dasharray: 4 3; }
-.dash-nodata-label { font: 700 12px var(--body); fill: #111; paint-order: stroke; stroke: var(--yellow); stroke-width: 4px; }
+.dash-box { fill: none; stroke: var(--black); stroke-width: 2; }
+.dash-nodata { fill: none; stroke: var(--tick); stroke-dasharray: 4 3; }
+.dash-nodata-label { font: 700 12px var(--body); fill: var(--black); paint-order: stroke; stroke: var(--halo); stroke-width: 4px; }
 .dash-hit { cursor: pointer; outline: none; }
 .dash-col { fill: transparent; }
 .is-dim { opacity: 0.25; }
 
 .dash-legend { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 10px 10.5% 0; padding: 0; list-style: none; font: 400 14px var(--body); }
 .dash-legend li { display: flex; align-items: center; gap: 8px; }
-.dash-legend i { width: 14px; height: 14px; background: var(--c); border: 1px solid #111; }
-.dash-legend i.is-dashed { background: transparent; border: 1.5px dashed #e2560c; }
+.dash-legend i { width: 14px; height: 14px; background: var(--c); border: 1px solid var(--black); }
+.dash-legend i.is-dashed { background: transparent; border: 1.5px dashed var(--orange); }
 .dash-legend i.is-dot { border-radius: 50%; border: 0; }
 
 /* ------------------------------------------------------------ tooltip */
-.dash-tip { position: fixed; z-index: 30; max-width: 300px; padding: 10px 12px; background: #111; color: #fff; font: 400 13px/1.4 var(--body); pointer-events: none; }
+.dash-tip { position: fixed; z-index: 30; max-width: 300px; padding: 10px 12px; background: var(--black); color: var(--on-black); font: 400 13px/1.4 var(--body); pointer-events: none; }
 .dash-tip strong { display: block; margin-bottom: 4px; font: 400 24px/1 var(--card-title); color: var(--yellow); }
 .dash-tip small { color: var(--sand); }
 .dash-tip dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
@@ -111,7 +112,7 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-seized__legend svg { width: 26px; height: 26px; flex: none; margin-top: 2px; }
 .dash-seized__legend div { display: grid; }
 .dash-seized__legend b { font: 700 17px var(--body); }
-.dash-seized__legend strong { font: 700 13px var(--body); color: color-mix(in srgb, var(--c) 70%, #111); }
+.dash-seized__legend strong { font: 700 13px var(--body); color: color-mix(in srgb, var(--c) 70%, var(--black)); }
 .dash-seized__legend span, .dash-seized__legend small { font: 400 12px var(--body); color: var(--note); }
 .dash-seized__legend li.is-dim { opacity: 0.3; }
 .dash-sec .face-cell.is-dim { opacity: 0.3; }
@@ -119,7 +120,7 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 /* ------------------------------------------------------------ clock */
 .dash-clock { position: relative; display: grid; place-items: center; }
 .dash-clock .dash-clock__note { position: absolute; margin: 0; max-width: 300px; }
-.dash-clock__name { font: 700 24px var(--slab); fill: #111; }
+.dash-clock__name { font: 700 24px var(--slab); fill: var(--black); }
 .dash-clock__name.is-small { font-size: 12px; }
 .dash-clock__legend { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 6px 36px; margin: 8px 6% 0; padding: 0; list-style: none; font: 400 13px/1.3 var(--body); }
 .dash-clock__legend li { display: flex; gap: 8px; align-items: center; }
@@ -130,8 +131,8 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-periods li i { grid-row: span 2; height: 4px; background: var(--c); }
 .dash-periods li b { font: 700 16px var(--slab); }
 .dash-periods li small { font: 400 12px var(--body); }
-.dash-periods li.is-on { background: #000; color: #fff; }
-.dash-periods li.is-pinned { outline: 3px solid #000; outline-offset: -3px; }
+.dash-periods li.is-on { background: var(--black); color: var(--on-black); }
+.dash-periods li.is-pinned { outline: 3px solid var(--black); outline-offset: -3px; }
 .has-focus .dash-periods li[data-i]:not(.is-on) { opacity: 0.45; }
 .dash-periods__years { cursor: default !important; margin-left: auto; }
 .dash-periods__years span { grid-column: span 2; display: block; width: 120px; height: 10px; }
@@ -144,11 +145,11 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 .dash-readings b { color: var(--c); font-size: 15px; }
 .dash-radars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px 10px; margin: 0 8%; padding: 0; list-style: none; }
 .dash-radars__item { display: grid; justify-items: center; gap: 2px; text-align: center; cursor: pointer; outline: none; padding: 8px 0; transition: background 0.15s; }
-.dash-radars__item.is-on { background: rgba(255, 221, 3, 0.45); }
+.dash-radars__item.is-on { background: color-mix(in srgb, var(--yellow) 45%, transparent); }
 .dash-radars__item b { font: 700 18px var(--slab); }
 .dash-radars__item small { font: 400 12px var(--body); }
-.dash-radars__skins { font: 700 11px var(--body); fill: #111; paint-order: stroke; stroke: var(--yellow); stroke-width: 4px; }
-.dash-radars__n { display: grid; place-items: center; width: 40px; height: 40px; margin-top: 6px; border-radius: 50%; background: var(--yellow); border: 2px solid var(--c); font: 700 13px var(--body); }
+.dash-radars__skins { font: 700 11px var(--body); fill: var(--black); paint-order: stroke; stroke: var(--halo); stroke-width: 4px; }
+.dash-radars__n { display: grid; place-items: center; width: 40px; height: 40px; margin-top: 6px; border-radius: 50%; background: var(--hex, var(--yellow)); color: #111; border: 2px solid var(--c); font: 700 13px var(--body); }
 
 /* ------------------------------------------------------------ where? hexagons */
 .dash-hexmap { width: 100%; height: auto; }
@@ -170,7 +171,7 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 #map .dash-sec__sub { background: none; padding: 0; color: var(--black); font: 700 14px/1.4 var(--body); }
 
 /* ------------------------------------------------------------ footer */
-.dash-foot { margin: 40px 6% 0; padding: 20px 0 40px; border-top: 1px solid #111; text-align: center; font: 400 14px var(--body); }
+.dash-foot { margin: 40px 6% 0; padding: 20px 0 40px; border-top: 1px solid var(--black); text-align: center; font: 400 14px var(--body); }
 
 /* ------------------------------------------------------------ narrow screens: one column */
 @media (max-width: 760px) {
@@ -204,3 +205,16 @@ body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
 /* the hexagon map sits in the page column, as wide as the year charts */
 @media (min-width: 760px) { .dash-svg.dash-hexmap { width: 81%; margin: 0 8.5% 0 10.5%; } }
 .dash-clock__legend li:has(.clock__sw--none) { grid-column: 1 / -1; font-style: italic; }
+
+/* ------------------------------------------------------------ light (2029) and dark (2028) */
+:is([data-theme="2028"], [data-theme="2029"]) .dash-sec__sub { background: var(--salmon); color: #000224; }
+:is([data-theme="2028"], [data-theme="2029"]) #map .dash-sec__sub { background: none; color: var(--salmon); }
+:is([data-theme="2028"], [data-theme="2029"]) .dash-tip { background: var(--salmon); color: #000224; }
+:is([data-theme="2028"], [data-theme="2029"]) .dash-tip :is(strong, small, dt, .dash-tip__event) { color: #000224; }
+[data-theme="2028"] { --teal-text: #3fb8a5; }
+[data-theme="2029"] { --teal-text: #0b3d4a; }
+/* dark: the small texts in salmon, as in the story */
+[data-theme="2028"] :is(.dash-small, .dash-year, .dash-tick, .dash-note, .dash-legend, .dash-sub p, .dash-hero__key, .dash-hero__data,
+  .dash-seized__legend span, .dash-seized__legend small, .dash-clock__legend, .dash-periods li small, .dash-readings li, .dash-radars__item small, .dash-foot) { color: var(--salmon); fill: var(--salmon); }
+/* light: the part names in the ink (in their own colour the lighter parts vanish on the orange) */
+[data-theme="2029"] .dash-seized__legend strong { color: var(--black); }

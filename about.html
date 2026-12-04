@@ -6,6 +6,18 @@
     <meta name="theme-color" content="#ffdd03" />
     <title>About the data — Tiger Trafficking</title>
     <meta name="robots" content="noindex" />
+    <!-- mode: light (2029) or dark (2028), the reader's choice in the menu, else the system's.
+         Inline, so the colours are right from the first paint. -->
+    <script>
+      (function () {
+        var m; try { m = localStorage.getItem('tt-mode'); } catch (e) {}
+        if (m !== 'light' && m !== 'dark') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        var h = document.documentElement;
+        h.dataset.theme = m === 'light' ? '2029' : '2028';
+        h.dataset.mode = m;
+      })();
+    </script>
+    <!-- /mode -->
   </head>
   <body class="about-page">
     <header class="about-top">
@@ -31,6 +43,7 @@
           <li><a href="#2025">2025: January to June</a></li>
           <li><a href="#limits">Limits and discrepancies</a></li>
           <li><a href="#download">Download the data</a></li>
+          <li><a href="#credits">Credits</a></li>
         </ol>
       </nav>
 
@@ -137,17 +150,20 @@
           </article>
           <article>
             <h3>Seizures recorded</h3>
-            <p>One hexagon per tiger range country, placed roughly as on a map (not to scale). Green circle: wild
-              tigers in 2023, area proportional to the number; dashed when there are none. Hatched fill: share of
-              seizures with whole animals, 2020 – June 2025. Each thread runs from a year to a country; its width is
-              the seizures of that country that year. Grey hexagons: seizures outside the tiger range,
-              January 2000 – June 2025, without a yearly breakdown.</p>
+            <p>One hexagon per tiger range country, placed roughly as on a map (not to scale), with its seizures
+              from 2020 to June 2025. Circle: wild tigers in 2023, area proportional to the number; dashed when
+              there are none. Hatched fill, from the bottom: share of seizures with whole animals. Outline: the
+              country’s colour, as in “People jailed”. Each thread runs from a year to a country; its width is the
+              seizures of that country that year. A hexagon in the page colour had no seizures in 2020–25. The small
+              hexagons apart: seizures outside the tiger range, January 2000 – June 2025, without a yearly
+              breakdown.</p>
           </article>
           <article>
             <h3>Where tigers still live</h3>
             <p>The map shows tiger range countries with wild tigers in 2023, those with none, and countries outside
-              the range. Circles: wild tigers in 2023 (Global Tiger Forum). Country cards: seizures January 2000 –
-              June 2025 (TRAFFIC).</p>
+              the range. Circles: wild tigers in 2023 (Global Tiger Forum). Country cards: wild tigers (2023),
+              seizures and tigers seized January 2000 – June 2025, seizures 2020 – June 2025 and the share with whole
+              animals (TRAFFIC 2025), and people jailed January 2000 – June 2022 (TRAFFIC 2022).</p>
           </article>
         </div>
       </section>
@@ -197,6 +213,40 @@
           <li><a href="./data/key_figures.csv" download>key_figures.csv</a> <span>headline figures with period and source</span></li>
           <li><a href="./data/tiger-map-countries.csv" download>tiger-map-countries.csv</a> <span>the map: country figures with source links</span></li>
         </ul>
+      </section>
+
+      <section id="credits">
+        <h2 class="display">Credits</h2>
+        <dl class="about__sources">
+          <dt>Music</dt>
+          <dd>“Whispers of the Strings” by JumpingBunny, from
+            <a href="https://pixabay.com/music/" rel="noopener">Pixabay</a>, under the
+            <a href="https://pixabay.com/service/license-summary/" rel="noopener">Pixabay Content License</a>.
+            Edited into a seamless loop for this story.</dd>
+          <dt>Tiger roar</dt>
+          <dd>“angry-tiger” by schots, from
+            <a href="https://freesound.org/people/schots/sounds/439280/" rel="noopener">Freesound</a>,
+            public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>).</dd>
+          <dt>Gunshot and thunder</dt>
+          <dd>Made for this story: synthesised in the browser with the Web Audio API.</dd>
+          <dt>Sound</dt>
+          <dd>Off until you turn it on, with the Audio button at the bottom right of the story.</dd>
+          <dt>Map</dt>
+          <dd>Country shapes from <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>
+            (public domain), through <a href="https://github.com/topojson/world-atlas" rel="noopener">world-atlas</a>.
+            Borders and names follow Natural Earth and imply no opinion on the status of any territory.</dd>
+          <dt>Typefaces</dt>
+          <dd>Archivo, Roboto, Roboto Slab and Anton, all under the
+            <a href="https://openfontlicense.org/" rel="noopener">SIL Open Font License</a>, self-hosted through
+            <a href="https://fontsource.org/" rel="noopener">Fontsource</a>.</dd>
+          <dt>Code libraries</dt>
+          <dd><a href="https://gsap.com/" rel="noopener">GSAP</a> (animation),
+            <a href="https://d3js.org/" rel="noopener">D3</a> (map projection, shapes) and
+            <a href="https://github.com/Kcnarf/d3-voronoi-map" rel="noopener">d3-voronoi-map</a> (the tiger faces),
+            each under its own licence.</dd>
+          <dt>Data</dt>
+          <dd>TRAFFIC and the Global Tiger Forum: see <a href="#sources">Sources</a>.</dd>
+        </dl>
       </section>
     </main>
 

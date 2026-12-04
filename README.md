@@ -9,9 +9,11 @@ Design decisions and test criteria: [`docs/brief-cierre.md`](docs/brief-cierre.m
 
 ## Versions
 
-- `2028.html` (dark) and `2029.html` (light): the two versions being finished, with the sound
-  (audio bar) and a Light / Dark switch in the menu. Generated from `index.html` by
-  `scripts/theme-pages.cjs`, like the other colour themes (108, 109, 110, 2030) and `audio.html`.
+- `index.html` (the root), `dashboard.html`, `about.html`: light (the 2029 colours) or dark (2028),
+  the reader's choice in the menu (kept in localStorage), else the system's. With sound (audio bar).
+- `2028.html` (dark) and `2029.html` (light): the same story fixed in one mode. Generated from
+  `index.html` by `scripts/theme-pages.cjs`, like the other colour themes (108, 109, 110, 2030) and
+  `audio.html` (the original design, with sound).
 - `public/original/`: "the original", frozen on 3 Dec 2026.
 - `public/archive/2026-12-04/`: every page as it was on 4 Dec 2026 (all themes, audio), frozen.
 

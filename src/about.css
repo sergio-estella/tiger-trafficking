@@ -62,3 +62,10 @@ li { margin-bottom: 8px; }
   .about__table { font-size: 13px; }
   .about__table th:nth-child(4), .about__table td:nth-child(4) { display: none; }
 }
+
+/* light (2029) and dark (2028): the page in the colours of the story */
+[data-theme="2028"] { --yellow: #000224; --black: #ffede4; --accent: #ec3b00; }
+[data-theme="2029"] { --yellow: #ff571f; --black: #000224; --accent: #000224; }
+[data-theme] .about__title, [data-theme] section h2 { color: var(--accent); }
+[data-theme] .about__table td, [data-theme] .about__files li { border-bottom-color: color-mix(in srgb, var(--black) 35%, transparent); }
+[data-theme] section { border-top-color: var(--accent); }

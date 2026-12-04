@@ -8,7 +8,7 @@ import { buildStory } from './story';
 import { startStepper } from './stepper';
 import { getStops, isBusy } from './engine';
 import { createClosing } from './closing';
-import { mountMenu } from './menu';
+import { currentChapter, mountMenu } from './menu';
 // Sound: the pages with <html data-audio> (audio.html, 2028, 2029; or ?audio) mount the bar;
 // the rest stay silent (the bar, the music and every effect live in src/sound.ts)
 import { mountAudioBar } from './sound';
@@ -28,6 +28,10 @@ const markClosing = () => document.documentElement.classList.toggle('in-closing'
 window.addEventListener('scroll', markClosing, { passive: true });
 markClosing();
 map.onInteract(() => closing.notifyInteraction());
+// Where the reader was, for About's "Back to the story" (src/about.ts)
+window.addEventListener('pagehide', () => {
+  try { sessionStorage.setItem('tt-story', location.pathname + location.search + (currentChapter() ? `#${currentChapter()}` : '')); } catch { /* no storage */ }
+});
 // One gesture = one step (see src/stepper.ts)
 startStepper();
 

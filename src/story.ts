@@ -30,6 +30,7 @@ import { headClipped, retint, tint } from './theme';
 // Sound effects: silent unless the audio bar is mounted (audio.html) and on
 import { gunshot } from './sound';
 import { stageH } from './viewport';
+import { attachNavTip } from './navtip';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vh = stageH; // the screen above the audio bar, if any (src/viewport.ts)
@@ -197,6 +198,7 @@ function buildIntro(): HTMLElement {
     </div>`;
   const q = <T extends Element = HTMLElement>(sel: string) => section.querySelector(sel) as unknown as T;
   const zoom = q('.intro__zoom'), veil = q('.intro__veil'), hint = q('.intro__hint');
+  attachNavTip(hint); // on hover: how to move through the story
   const first = q('.ch01__first'), second = q('.ch01__second'), number = q('.ch01__number');
   const walker = q('.walker'), shot = q('.walker__shot'), splash = q('.splash'), black = q('.intro__black');
   const rig = q('.walker__rig');

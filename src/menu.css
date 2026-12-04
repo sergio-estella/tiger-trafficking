@@ -98,3 +98,15 @@
   .menu-mode { font-size: 13px; gap: 6px; }
   .menu-mode svg { width: 16px; height: 16px; }
 }
+
+/* the menu of 2028 (dark) and 2029 (light), here so About (without styles.css) gets it too */
+html[data-theme="2028"] {
+  --menu-pale: #000224; --menu-black: #ec3b00; --menu-red: #ec3b00;
+  --menu-bg: #000224; --menu-ink: #ffede4; --menu-box: #ec3b00; --menu-box-ink: #000224;
+  --menu-cur: #ffede4; --menu-cur-ink: #000224; --menu-hover: #ff6a3d;
+}
+html[data-theme="2029"] {
+  --menu-pale: #ff571f; --menu-black: #000224; --menu-red: #000224;
+  --menu-bg: #ff571f; --menu-ink: #000224; --menu-box: #000224; --menu-box-ink: #ff571f;
+  --menu-cur: #ffede4; --menu-cur-ink: #000224; --menu-hover: #1c2160;
+}

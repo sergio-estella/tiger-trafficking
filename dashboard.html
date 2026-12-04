@@ -6,6 +6,18 @@
     <meta name="theme-color" content="#f7ffae" />
     <title>Dashboard — Tiger Trafficking</title>
     <meta name="robots" content="noindex" />
+    <!-- mode: light (2029) or dark (2028), the reader's choice in the menu, else the system's.
+         Inline, so the colours are right from the first paint. -->
+    <script>
+      (function () {
+        var m; try { m = localStorage.getItem('tt-mode'); } catch (e) {}
+        if (m !== 'light' && m !== 'dark') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        var h = document.documentElement;
+        h.dataset.theme = m === 'light' ? '2029' : '2028';
+        h.dataset.mode = m;
+      })();
+    </script>
+    <!-- /mode -->
   </head>
   <body class="dash-page">
     <main class="dash" id="dash">
