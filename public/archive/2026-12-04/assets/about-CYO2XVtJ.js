@@ -1,0 +1,1 @@
+import{t as e}from"./menu-BP-6APHP.js";e(`about`);

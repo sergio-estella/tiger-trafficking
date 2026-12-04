@@ -9,13 +9,13 @@ import { startStepper } from './stepper';
 import { getStops, isBusy } from './engine';
 import { createClosing } from './closing';
 import { mountMenu } from './menu';
-// Sound: only audio.html (<html data-audio>, or ?audio) mounts the bar; the rest stay silent
-// (the bar, the music and every effect live in src/sound.ts)
+// Sound: the pages with <html data-audio> (audio.html, 2028, 2029; or ?audio) mount the bar;
+// the rest stay silent (the bar, the music and every effect live in src/sound.ts)
 import { mountAudioBar } from './sound';
 
 // Menu first: the intro fades its button in
 mountMenu('story');
-// The black bar along the bottom with Audio on/off (off at first)
+// The bar along the bottom with Audio on/off (off at first)
 if (document.documentElement.hasAttribute('data-audio')) mountAudioBar();
 
 const closingSection = document.querySelector<HTMLElement>('#closing')!;
@@ -23,6 +23,10 @@ const closingSection = document.querySelector<HTMLElement>('#closing')!;
 buildStory(closingSection);
 const map = createMap(closingSection.querySelector<HTMLElement>('.map')!);
 const closing = createClosing(closingSection);
+// <html class="in-closing"> from chapter 07 on (2028 recolours the audio bar and the menu tab there)
+const markClosing = () => document.documentElement.classList.toggle('in-closing', closingSection.getBoundingClientRect().top <= 1);
+window.addEventListener('scroll', markClosing, { passive: true });
+markClosing();
 map.onInteract(() => closing.notifyInteraction());
 // One gesture = one step (see src/stepper.ts)
 startStepper();

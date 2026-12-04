@@ -83,7 +83,7 @@ export function buildClock(): HTMLElement {
     // (on top of the clock: it hides it until it fades away; the small dot shows it is rolling)
     ball = svgEl('g', { class: 'clock__ball', 'pointer-events': 'none' }); // faded, it must not catch the hover
     ball.append(svgEl('circle', { cx: 0, cy: 0, r: R * 1.07, fill: C.seizures, class: 'clock__disc' })); // covers the event wedges (1.05 R) too
-    ball.append(svgEl('circle', { cx: R * 0.33, cy: R * 0.72, r: R * 0.11, fill: tc('#741505') }));
+    ball.append(svgEl('circle', { cx: R * 0.33, cy: R * 0.72, r: R * 0.11, fill: tc('#741505'), class: 'clock__dot' }));
     root.append(ball);
     radius = R * 1.07;
     current = null;

@@ -7,7 +7,7 @@
  */
 import './menu.css';
 import { mountTapa } from './tapa';
-import { retint } from './theme';
+import { retint, THEME_NAME } from './theme';
 import tigerUrl from './assets/tiger-sitting-tail.svg?url'; // its tail moves (SMIL, plays inside an <img>)
 
 export type Page = 'story' | 'dashboard' | 'about';
@@ -20,6 +20,12 @@ const CHAPTERS = [
 // written in two halves so the address is not in the HTML as one string (fewer spam crawlers)
 const CONTACT = ['sergio.estella', 'vizzuality.com'];
 
+// Light and dark: the two finished versions of the story, one page each (2029 light, 2028 dark)
+const MODES = [
+  { theme: '2029', label: 'Light', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" /></svg>' },
+  { theme: '2028', label: 'Dark', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" /></svg>' },
+];
+
 const TRIANGLE = '<svg viewBox="0 0 134 67" aria-hidden="true"><path d="M67 67L0 0H134L67 67Z" /></svg>';
 
 /** Adds the button and the panel to the page */
@@ -31,6 +37,9 @@ export function mountMenu(current: Page) {
     const n = String(i).padStart(2, '0');
     return `<li><a href="${story}#ch${n}" data-ch="ch${n}"><span class="menu__num">${n}.</span>${t}</a></li>`;
   }).join('');
+  const modes = inStory && MODES.some((m) => m.theme === THEME_NAME)
+    ? `<nav class="menu-modes" aria-label="Colour mode">${MODES.map((m) => `<a class="menu-mode${m.theme === THEME_NAME ? ' is-current" aria-current="page' : ''}" href="./${m.theme}.html" data-theme-page="${m.theme}">${m.icon}<span>${m.label}</span></a>`).join('')}</nav>`
+    : '';
   const wrap = document.createElement('div');
   wrap.innerHTML = `
     <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu">${TRIANGLE}<span class="menu-btn__label">Menu</span></button>
@@ -47,6 +56,7 @@ export function mountMenu(current: Page) {
           <a class="menu__box menu__contact" href="mailto:${CONTACT.join('@')}">Contact</a>
         </div>
       </div>
+      ${modes}
       <button class="menu-close" type="button" aria-label="Close menu">${TRIANGLE}<span class="menu-btn__label">Close</span></button>
     </div>`;
   document.body.prepend(...Array.from(wrap.children));
@@ -87,4 +97,9 @@ function wireMenu() {
   menu.querySelector('.menu-close')!.addEventListener('click', close);
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   menu.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', close));
+  // light / dark: the other version, at the chapter the reader is in
+  menu.querySelectorAll<HTMLAnchorElement>('[data-theme-page]').forEach((a) => a.addEventListener('click', () => {
+    const ch = currentChapter();
+    a.hash = ch ?? '';
+  }));
 }

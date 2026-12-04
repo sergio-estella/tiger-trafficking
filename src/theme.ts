@@ -19,6 +19,8 @@ type Theme = {
   splash?: string;
   /** the last tiger ("A tiger should never die…"), when it differs from the others */
   endTiger?: [string, string, string];
+  /** the parts of chapter 04 (skin, skull, teeth…) in two colours: lines and fill (the 'ink' recolouring when not given) */
+  parts?: [string, string];
   /** intro head: lines (the silhouette shows through as lines) and fill, or a gradient */
   head: { lines: string; fill: string | [string, string]; clip: boolean };
   /** original colour → theme colour, for charts and drawings */
@@ -47,6 +49,9 @@ const WARM_DATA = (ink: string): Record<string, string> => ({
   '#8a4a1c': '#3d1a0a', '#f6dd3c': '#f7ffae', '#e8cf2a': '#ff8a7e', '#5a5030': ink, '#3b321c': ink,
 });
 
+/** 2028 and 2029: the white with a touch of salmon ("blanco asalmonado") of small texts, the shot, cards */
+export const SALMON = '#ffede4';
+
 const THEMES: Record<string, Theme> = {
   '108': {
     page: '#111111', ink: '#f7ffae', red: '#e52316',
@@ -69,6 +74,8 @@ const THEMES: Record<string, Theme> = {
   '2028': {
     page: '#000224', ink: '#ec3b00', red: '#ec3b00',
     tiger: ['#ec3b00', '#000224', '#f7ffae'],
+    splash: SALMON, // the shot in the salmon white
+    parts: ['#000224', SALMON],
     head: { lines: '#000224', fill: '#ec3b00', clip: false },
     map: { ...DARK_DATA, '#111': '#ec3b00', '#111111': '#f7ffae', '#e2560c': '#fb9629', '#9e220a': '#ff4d0c' },
   },
@@ -76,8 +83,7 @@ const THEMES: Record<string, Theme> = {
     page: '#ff571f', ink: '#000224', red: '#000224',
     tiger: ['#ec3b00', '#000224', '#f7ffae'], // the same tigers as 2028 (walk, shot, map, closing, menu)
     splash: '#000224', // the shot in the page's dominant navy
-    // the last tiger as it shows in 2028 (there its white patches darken into the orange ground)
-    endTiger: ['#ec3b00', '#000224', '#ec3b00'],
+    parts: ['#000224', SALMON], // the same parts as 2028
     head: { lines: '#e24f1d', fill: '#000224', clip: false },
     map: { ...WARM_DATA('#000224'), '#111': '#000224', '#fff': '#fff' },
   },
@@ -108,28 +114,33 @@ export function c(hex: string): string {
 export const PAGE = T?.page ?? '#f7ffae';
 export const INK = T?.ink ?? '#111';
 
-export type TintKind = 'tiger' | 'end' | 'ink' | 'red' | 'head';
+export type TintKind = 'tiger' | 'end' | 'ink' | 'part' | 'red' | 'head';
 
 /** Recolours an SVG drawing for the theme */
 export function tint(svg: string, kind: TintKind): string {
   if (!T) return svg;
+  // either quote: small SVGs come inlined by Vite as data URLs, with single quotes
   const swap = (table: Record<string, string>) =>
-    svg.replace(/(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,6}|black|white)"/g, (m, attr, col) => {
+    svg.replace(/(fill|stroke|stop-color)=(["'])(#[0-9a-fA-F]{3,6}|black|white)\2/g, (m, attr, q, col) => {
       const to = table[col.toLowerCase()];
-      return to ? `${attr}="${to}"` : m;
+      return to ? `${attr}=${q}${to}${q}` : m;
     });
   if (kind === 'tiger' || kind === 'end') {
     const [body, lines, white] = kind === 'end' ? T.endTiger ?? T.tiger : T.tiger;
     return swap({ '#ff2400': body, '#000000': lines, black: lines, '#000': lines, '#ffffff': white, white, '#fff': white });
   }
-  if (kind === 'ink') {
+  if (kind === 'part' && T.parts) {
+    const [lines, fill] = T.parts;
+    return swap({ '#000000': lines, black: lines, '#000': lines, '#ff2400': fill, '#ffffff': fill, white: fill, '#fff': fill });
+  }
+  if (kind === 'ink' || kind === 'part') {
     return swap({
       '#f7ffae': T.page, '#000000': T.ink, black: T.ink, '#000': T.ink, '#111111': T.ink,
       '#ffffff': T.page, white: T.page, '#fff': T.page, '#ff2400': c('#e2560c'),
     });
   }
   // the splash comes inlined by Vite (single quotes), so this one matches either quote
-  if (kind === 'red') return T.splash ? svg.replace(/fill=(["'])#e52316\1/gi, `fill="${T.splash}"`) : swap({ '#e52316': T.red });
+  if (kind === 'red') return swap({ '#e52316': T.splash ?? T.red });
   // head: the black silhouette gives the lines; the two gradient fills become the theme's fill
   let s = svg.replace('fill="black"', `fill="${T.head.lines}"`);
   if (typeof T.head.fill === 'string') s = s.replace(/fill="url\(#paint[01][^"]*\)"/g, `fill="${T.head.fill}"`);

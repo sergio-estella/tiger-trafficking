@@ -19,7 +19,10 @@ import { COUNTRIES, jailedRows, jailedTotals as totals, jailedGrand as grand, pe
 import { thunder } from '../sound';
 import manBlack from '../assets/ch04/man-black.svg';
 import manSilhouette from '../assets/ch04/man-silhouette.svg';
-import { c as tc, INK, retint } from '../theme';
+import { c as tc, INK, retint, SALMON, THEME_NAME } from '../theme';
+
+// 2028 and 2029: PEOPLE JAILED all the way in the salmon white (it neither starts in the ink nor turns red)
+const WORDS = ['2028', '2029'].includes(THEME_NAME) ? SALMON : null;
 import { stageH } from '../viewport';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -237,11 +240,11 @@ export function buildJailed(): HTMLElement {
       .set([tTrophy, tJailed, legend], { autoAlpha: 0 }, 0)
       // 74–75: PEOPLE JAILED in black comes in huge, the man shows through faintly and then fully
       .fromTo(black, { autoAlpha: 0 }, { autoAlpha: 0.25, duration: 0.25 * D, ease: 'steps(2)' }, 0)
-      .set(words, { autoAlpha: 1, color: INK }, 0.05 * D)
+      .set(words, { autoAlpha: 1, color: WORDS ?? INK }, 0.05 * D)
       .fromTo(come, { z: 9 }, { z: 1, duration: 1.0 * D, ease: 'power3.out', onUpdate: renderWords, immediateRender: false }, 0.05 * D)
       .to(black, { autoAlpha: 1, duration: 0.4 * D, ease: 'steps(3)' }, 0.45 * D)
       // 76: the letters turn red over his face; a beat
-      .set(words, { color: tc('#ff0000') }, 1.05 * D)
+      .set(words, { color: WORDS ?? tc('#ff0000') }, 1.05 * D)
       .addLabel('words', 1.6 * D)
       // 77: the words split, PEOPLE to the left and JAILED to the right…
       .fromTo(wPeople, { x: 0 }, { x: () => -vw() * 0.7, duration: 0.35 * D, ease: 'power2.in' }, 'words')

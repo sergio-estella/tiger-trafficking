@@ -45,7 +45,7 @@ export function buildParts(): HTMLElement {
       </div>
       <svg class="parts__wipe" aria-hidden="true"><circle r="0" /></svg>
     </div>`;
-  section.querySelectorAll<HTMLImageElement>('.parts__tile img').forEach((im, i) => retint(im, TILES[i].src, 'ink'));
+  section.querySelectorAll<HTMLImageElement>('.parts__tile img').forEach((im, i) => retint(im, TILES[i].src, 'part'));
   const tiles = Array.from(section.querySelectorAll<HTMLElement>('.parts__tile'));
   const imgs = tiles.map((t) => t.querySelector('img')!);
   const caps = tiles.map((t) => t.querySelector('figcaption')!);

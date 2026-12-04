@@ -259,7 +259,7 @@ html, body { background: var(--pale); }
 
 /* Intro (frames 1–8) */
 .intro__stage { background: var(--pale); color: var(--black); display: grid; place-items: center; }
-.intro__zoom { display: grid; place-items: center; transform-origin: 50% 47%; will-change: transform, opacity; }
+.intro__zoom { display: grid; place-items: center; transform-origin: 50% 47%; } /* no will-change: a layer would be drawn once and blown up 30 times (it pixelated); without it each step is redrawn sharp */
 .intro__title { grid-area: 1 / 1; margin: 0; display: grid; justify-items: center; }
 /* tight, but the letters no longer touch: the design's type is wider, so they need air to read. Set on each word, so the em is that word's size */
 .intro__title > span { display: block; line-height: 0.74; letter-spacing: -0.05em; padding-right: 0.05em; } /* the last letter overhangs its box: centre the letters, not the box */ /* tight leading: the two words almost touch, as in frame 3 */
@@ -274,7 +274,7 @@ html, body { background: var(--pale); }
 .intro__veil { position: absolute; inset: 0; background: var(--pale); opacity: 0; pointer-events: none; }
 .intro__hint { position: absolute; bottom: 0; left: 50%; margin-left: -67px; width: 134px; height: 67px; }
 .intro__hint svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--black); }
-.intro__hint span { position: absolute; top: 12px; left: 0; right: 0; text-align: center; font: 900 14px var(--display); font-stretch: 75%; text-transform: uppercase; color: var(--pale); }
+.intro__hint span { position: absolute; top: 5px; left: 0; right: 0; text-align: center; font: 900 14px var(--display); font-stretch: 75%; text-transform: uppercase; color: var(--pale); }
 
 /* Chapter openers (frames 9, 16, 29, 50, 79, 84 — same layout as 92) */
 .scene { position: relative; }
@@ -634,13 +634,19 @@ html[data-audio] .scene__stage, html[data-audio] .stage, html[data-audio] .chapt
 .audio-bar__btn svg { width: 13px; height: 12px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .audio-bar__btn:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .audio-bar__btn:focus-visible { outline: 2px solid var(--pale); outline-offset: 2px; }
-/* what sat on the bottom edge sits on the bar now */
-.intro__hint { bottom: var(--audio-bar); }
+/* the chapter numbers stand right on the bar: no gap under the digits (the stage already
+   stops at the bar; -0.16em takes away the space under the baseline of the line box) */
+html[data-audio] .opener__number, html[data-audio] .chapter__number { bottom: -0.16em; }
 
 /* ------------------------------------------------------------------ colour themes
    (Figma frames 108, 109, 110, 2028, 2029, 2030; see src/theme.ts). --pale is the page,
    --black the ink, --red the accent ground (closing, red openers). */
-html[data-theme] { --menu-pale: var(--pale); --menu-black: var(--black); --menu-red: var(--red); }
+html[data-theme] {
+  --menu-pale: var(--pale); --menu-black: var(--black); --menu-red: var(--red);
+  /* the open menu in the page's colours: the chapters in the ink on the page, boxes in the ink */
+  --menu-bg: var(--pale); --menu-ink: var(--black); --menu-box: var(--black); --menu-box-ink: var(--pale);
+  --menu-cur: var(--red); --menu-cur-ink: var(--pale); --menu-hover: var(--black);
+}
 [data-theme] { --event-text: var(--black); --label-green: var(--black); --tick: var(--black); --note: var(--black); --on-black: var(--pale); --halo: var(--pale); --sand: var(--pale); --extinct-land: var(--pale); }
 [data-theme="108"] {
   --pale: #111111; --black: #f7ffae; --red: #e52316; --yellow: #ffdd03; --orange: #ff4d0c;
@@ -686,3 +692,58 @@ html[data-theme] { --menu-pale: var(--pale); --menu-black: var(--black); --menu-
 [data-theme="108"] :is(.seizures__name, .seizures__n, .seizures__w),
 [data-theme="109"] :is(.seizures__name, .seizures__n, .seizures__w),
 [data-theme="2028"] :is(.seizures__name, .seizures__n, .seizures__w) { fill: var(--on-yellow); }
+
+/* ================================================================== 2028 (dark) and 2029 (light)
+   the two versions picked to finish the story. --salmon: a white with a touch of salmon
+   ("blanco asalmonado"), for small texts, the country card, the shot (2028) and PEOPLE JAILED */
+[data-theme="2028"], [data-theme="2029"] { --salmon: #ffede4; }
+html[data-theme="2028"] {
+  --menu-bg: #000224; --menu-ink: var(--salmon); --menu-box: #ec3b00; --menu-box-ink: #000224;
+  --menu-cur: var(--salmon); --menu-cur-ink: #000224; --menu-hover: #ff6a3d;
+}
+html[data-theme="2029"] {
+  --menu-bg: #ff571f; --menu-ink: #000224; --menu-box: #000224; --menu-box-ink: #ff571f;
+  --menu-cur: var(--salmon); --menu-cur-ink: #000224; --menu-hover: #1c2160;
+}
+/* the last tiger as drawn (orange, navy stripes, pale patches), not darkened into the ground */
+[data-theme="2028"] .final__tiger, [data-theme="2029"] .final__tiger { mix-blend-mode: normal; }
+/* the country card on the map: salmon, not the colour of the sea under it (the legend stays as it is) */
+[data-theme="2028"] .map-card, [data-theme="2029"] .map-card { background: var(--salmon); color: #000224; }
+[data-theme="2028"] .map-card :is(.map-card__wild, .map-card__period, .map-card__jailed, .map-card__pending, .map-card__draft),
+[data-theme="2029"] .map-card :is(.map-card__wild, .map-card__period, .map-card__jailed, .map-card__pending, .map-card__draft) { color: #000224; }
+[data-theme="2028"] .map-card__title { color: #ec3b00; }
+[data-theme="2028"] .map-card hr, [data-theme="2029"] .map-card hr { border-top-color: #000224; }
+[data-theme="2028"] .map-card__close svg, [data-theme="2029"] .map-card__close svg { stroke: #000224; }
+
+/* 2028: the shot spreads in salmon (the flat cover that takes over must be the same colour) */
+[data-theme="2028"] .intro__black { background: var(--salmon); }
+/* 2028: chapter 07 sits on the orange ground: the audio bar and the menu tab go navy there */
+[data-theme="2028"].in-closing .audio-bar { background: #000224; }
+[data-theme="2028"].in-closing .audio-bar__btn { color: var(--salmon); }
+[data-theme="2028"].in-closing .menu-btn svg path { fill: #000224; }
+[data-theme="2028"].in-closing .menu-btn__label { color: #ec3b00; }
+/* 2028: the small texts in salmon (in orange they glare on the navy); titles and chapter texts stay orange */
+[data-theme="2028"] :is(
+  .opener__subtitle,
+  .faces__lede, .face-label__text, .faces__note, .faces__year-label, .faces__year-axis,
+  .clock__label, .clock__ann, .clock__sub, .clock__legend, .clock__note, .clock__event-label, .clock__ring-name, .clock__title,
+  .years__lede, .years__legend, .years__chart-title, .years__chart-note, .years__tick, .years__year, .years__value, .years__event-label, .years__ann, .years__cell,
+  .radar__lede, .radar__tick, .radar__legend li:not(.is-on), .radar__years, .radar__notes li,
+  .jailed__tick, .jailed__key, .jailed__legend, .jailed__year, .jailed__ann, .jailed__count, .jailed__nodata-label, .jailed__value,
+  .seizures__hint, .seizures__h, .seizures__how-t, .seizures__foot, .seizures__note, .seizures__o-n, .seizures__o-c
+) { color: var(--salmon); fill: var(--salmon); }
+/* the words on the faces' year boxes, when a year is picked, stay dark on its white box */
+[data-theme="2028"] .faces__year.is-on .faces__year-label { fill: #000224; }
+
+/* What is trafficked: the same board in both, the skin on an orange square; the parts in navy and salmon (src/theme.ts) */
+[data-theme="2028"] .parts__tile { background: #ec3b00; }
+[data-theme="2028"] .parts__tile.is-dark { background: #000224; }
+[data-theme="2028"] .parts__tile figcaption { color: #000224; }
+:is([data-theme="2028"], [data-theme="2029"]) .parts__tile.is-dark figcaption { color: var(--salmon); }
+
+/* the head in the letters, 20 % smaller */
+:is([data-theme="2028"], [data-theme="2029"]) .intro__title--head { background-size: min(46.3vw, 83.2vh) auto; }
+
+/* 2029: the circles that open year by year and the trafficking clock, in the navy */
+[data-theme="2029"] .years__wipe path, [data-theme="2029"] .clock__disc { fill: #000224; }
+[data-theme="2029"] .clock__dot { fill: #ff571f; }

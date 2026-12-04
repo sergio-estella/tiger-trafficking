@@ -7,6 +7,14 @@ Editorial scrollytelling piece. This first prototype covers the **closing sequen
 
 Design decisions and test criteria: [`docs/brief-cierre.md`](docs/brief-cierre.md) (Spanish).
 
+## Versions
+
+- `2028.html` (dark) and `2029.html` (light): the two versions being finished, with the sound
+  (audio bar) and a Light / Dark switch in the menu. Generated from `index.html` by
+  `scripts/theme-pages.cjs`, like the other colour themes (108, 109, 110, 2030) and `audio.html`.
+- `public/original/`: "the original", frozen on 3 Dec 2026.
+- `public/archive/2026-12-04/`: every page as it was on 4 Dec 2026 (all themes, audio), frozen.
+
 ## Run
 
 ```bash

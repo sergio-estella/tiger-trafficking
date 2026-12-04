@@ -1,23 +1,19 @@
 /**
- * Sound (on trial): off by default, switched on and off from the black bar at the
- * bottom of the story (mountAudioBar). Gunshot and thunder are synthesised with the
- * Web Audio API; the roar is a real recording:
- *   gunshot   the shot on the walking tiger (chapter 01)
- *   thunder   the cut to the man's silhouette on black (chapter 05)
- *   roar      the last tiger appearing (frame 105). "angry-tiger" by schots, CC0
+ * Sound: off by default, switched on and off from the bar along the bottom of the story
+ * (mountAudioBar; pages with <html data-audio>: audio.html, 2028, 2029, or ?audio).
+ *   music     "Whispers of the Strings" by JumpingBunny (Pixabay Content License), made into
+ *             a seamless loop (its last 4 s crossfade into its start; 61.5 s)
+ *   gunshot   the shot on the walking tiger (chapter 01), synthesised
+ *   thunder   the cut to the man's silhouette on black (chapter 05), synthesised
+ *   roar      the last tiger appearing (frame 105): "angry-tiger" by schots, CC0
  *             (freesound.org/people/schots/sounds/439280, via Wikimedia Commons)
- * Music: "Whispers of the Strings" by JumpingBunny (Pixabay, Pixabay Content License),
- * made into a loop: its last 4 s crossfade into its start (61.5 s).
- * (the earlier spy-jazz sketch, 16 bars at 126 bpm, is kept in assets/audio/spy-loop.mp3) Music and roar are
- * downloaded only once the reader turns the sound on. Effects duck the music for a moment.
- *
- * The reader's click on the button is what lets the browser play sound.
+ * Music and roar are downloaded only once the reader turns the sound on (that click is
+ * what lets the browser play sound). Effects duck the music for a moment.
  */
 import musicUrl from './assets/audio/whispers-loop.mp3?url';
 import roarUrl from './assets/audio/tiger-roar.mp3?url';
 
-const MUSIC_VOL = 0.5; // the strings are softer than the spy loop was (0.32)
-const ROAR_VOL = 1;
+const MUSIC_VOL = 0.5;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -65,7 +61,7 @@ function stopMusic() {
   m.stop(t + 0.45);
 }
 
-export function setSound(next: boolean) {
+function setSound(next: boolean) {
   on = next;
   if (on) {
     if (!ctx) {
@@ -82,7 +78,6 @@ export function setSound(next: boolean) {
     if (ctx) window.setTimeout(() => { if (!on) void ctx?.suspend(); }, 500);
   }
 }
-export const soundOn = () => on;
 
 /** The music steps back while an effect sounds */
 function duck(seconds: number) {
@@ -95,23 +90,16 @@ function duck(seconds: number) {
   g.linearRampToValueAtTime(MUSIC_VOL, t + seconds + 1.2);
 }
 
-function noise(seconds: number) {
-  const len = Math.floor(ctx!.sampleRate * seconds);
-  const buf = ctx!.createBuffer(1, len, ctx!.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const src = ctx!.createBufferSource();
-  src.buffer = buf;
-  return src;
-}
-
-/** Brown noise (deeper, for rumbles) */
-function brown(seconds: number) {
+/** A source of noise: white, or brown (deeper, for rumbles) */
+function noise(seconds: number, brown = false) {
   const len = Math.floor(ctx!.sampleRate * seconds);
   const buf = ctx!.createBuffer(1, len, ctx!.sampleRate);
   const d = buf.getChannelData(0);
   let last = 0;
-  for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+  for (let i = 0; i < len; i++) {
+    const white = Math.random() * 2 - 1;
+    d[i] = brown ? (last = (last + 0.02 * white) / 1.02) * 3.5 : white;
+  }
   const src = ctx!.createBufferSource();
   src.buffer = buf;
   return src;
@@ -177,7 +165,7 @@ export function thunder() {
   crack.connect(bp).connect(cg).connect(out);
 
   // rumble: brown noise, low-passed, rolling swells
-  const rumble = brown(D);
+  const rumble = noise(D, true);
   const lp = c.createBiquadFilter();
   lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(120, t + D);
   const rg = c.createGain();
@@ -199,9 +187,7 @@ export function roar() {
   duck(roarBuf.duration);
   const src = c.createBufferSource();
   src.buffer = roarBuf;
-  const g = c.createGain();
-  g.gain.value = ROAR_VOL;
-  src.connect(g).connect(master!);
+  src.connect(master!);
   src.start(t);
 }
 
@@ -209,16 +195,15 @@ export function roar() {
 const ICON_ON = '<svg viewBox="0 0 32 29" aria-hidden="true"><path d="M2.5 10.5H8.5L16 3.5V25.5L8.5 18.5H2.5V10.5Z" /><path d="M21 9.5C22.6 11 23.5 12.7 23.5 14.5C23.5 16.3 22.6 18 21 19.5M25 5.5C27.9 7.9 29.5 11.1 29.5 14.5C29.5 17.9 27.9 21.1 25 23.5" /></svg>';
 const ICON_OFF = '<svg viewBox="0 0 32 29" aria-hidden="true"><path d="M2.5 10.5H8.5L16 3.5V25.5L8.5 18.5H2.5V10.5Z" /><path d="M21.5 10L29.5 19M29.5 10L21.5 19" /></svg>';
 
-/** The black bar along the bottom of the story, with the Audio on/off button (off at first) */
+/** The bar along the bottom of the story, with the Audio on/off button (off at first) */
 export function mountAudioBar() {
   const bar = document.createElement('div');
   bar.className = 'audio-bar';
-  bar.innerHTML = '<button type="button" class="audio-bar__btn" aria-pressed="false"></button>';
+  bar.innerHTML = '<button type="button" class="audio-bar__btn"></button>';
   const btn = bar.querySelector('button')!;
   const draw = () => {
     btn.innerHTML = `${on ? ICON_ON : ICON_OFF}<span>Audio ${on ? 'on' : 'off'}</span>`;
-    btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', on ? 'Turn the audio off' : 'Turn the audio on');
+    btn.setAttribute('aria-pressed', String(on)); // its name is what it shows, "Audio on/off" (WCAG 2.5.3)
   };
   btn.addEventListener('click', () => { setSound(!on); draw(); });
   draw();
