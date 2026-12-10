@@ -110,3 +110,7 @@ html[data-theme="2029"] {
   --menu-bg: #ff571f; --menu-ink: #000224; --menu-box: #000224; --menu-box-ink: #ff571f;
   --menu-cur: #ffede4; --menu-cur-ink: #000224; --menu-hover: #1c2160;
 }
+
+/* the TAPA wash (src/tapa.ts, mounted with the menu), matched to the colour that fills the screen */
+.tapa { background: var(--tapa-story); }
+html.in-closing .tapa { background: var(--tapa-closing); }

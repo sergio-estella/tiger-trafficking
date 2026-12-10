@@ -1,9 +1,10 @@
 /**
  * Step model: the reader moves from one resting point to the next, never in
  * between. One gesture (a wheel flick, a swipe, a key) = one step; the page
- * glides to the next stop and that step's animation plays in full. While it
- * plays, gestures are ignored (never kept for later: a wheel spun a few notches, or
- * trackpad inertia, would then run past the next chart). Trackpad inertia is not a new gesture.
+ * glides to the next stop and that step's animation plays. A new gesture while it
+ * plays lands it at once and moves on: readers who want to go faster can (ignoring
+ * them made the page feel stuck, for seconds on the longest steps). Gestures are
+ * never kept for later, and trackpad inertia is not a new gesture.
  *
  * Stops come from the scene engine (src/engine.ts: one per scene step) plus the
  * closing. Dragging the scrollbar or following a link still works: when the
@@ -11,7 +12,7 @@
  */
 import { gsap } from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
-import { getStops, isBusy, markBusy } from './engine';
+import { finishNow, getStops, isBusy, markBusy } from './engine';
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -44,7 +45,11 @@ function whenIdle(fn: () => void) {
 
 export function step(dir: 1 | -1, force = false) {
   if (menuOpen()) return;
-  if (!force && (isBusy() || chaining)) return;
+  if (!force && (isBusy() || chaining)) {
+    if (gliding) return;   // still travelling to the stop: one gesture per glide
+    finishNow();           // the step playing lands at once…
+    if (chaining) return;  // …and an exit carries on by itself, as it would have
+  }
   const y = window.scrollY;
   const stops = getStops();
   if (dir > 0) {

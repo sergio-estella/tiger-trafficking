@@ -18,7 +18,7 @@
  * - prefers-reduced-motion: fades only, no moving tigers.
  */
 import { gsap } from 'gsap';
-import { markBusy, registerStops } from './engine';
+import { markBusy, onFinishNow, registerStops } from './engine';
 // The tigers are drawn as images: an <img> is far cheaper to move and resize than a live SVG with clip paths
 // (their layered sources, with an articulated rig once animated, are in assets-src/tigers).
 import frontalUrl from './assets/tigers/tigre-frontal-capas.svg?url';
@@ -361,6 +361,9 @@ export function createClosing(section: HTMLElement): ClosingApi {
     tl!.timeScale(1).play();
     markBusy(tl!.duration() - tl!.time()); // the whole jump plays before the next step
   }
+
+  // a gesture during the jump lands it on the final sentence at once
+  onFinishNow(() => { if (state === 'playing' && tl) tl.progress(1); });
 
   function rewind() {
     if (REWIND_MODE === 'video') {

@@ -38,6 +38,27 @@ export function markBusy(seconds: number) {
 }
 export const isBusy = () => performance.now() < busyUntil;
 
+// Modules with their own step animations (the closing) say how to land them at once
+const finishers: Array<() => void> = [];
+export function onFinishNow(fn: () => void) { finishers.push(fn); }
+
+/**
+ * An impatient reader: the step that is playing lands on its resting point at once, so the
+ * gesture that asked for more is answered now instead of being thrown away (some steps play
+ * for seconds; ignoring every gesture meanwhile felt like the page was stuck).
+ */
+export function finishNow() {
+  for (const s of scenes) {
+    if (!s.tween?.isActive()) continue;
+    s.tween.kill();
+    s.tween = undefined;
+    s.tl.pause().seek(s.labels[s.index]);
+    redraw(s.tl);
+  }
+  for (const f of finishers) f();
+  busyUntil = 0;
+}
+
 // ------------------------------------------------------------------ stops
 // Scroll positions where the page rests: one per scene step, plus the ones other
 // modules register (the closing, plain sections).
