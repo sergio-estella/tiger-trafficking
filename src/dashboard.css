@@ -2,6 +2,8 @@
    Colours through the story's variables, so the light (2029) and dark (2028) themes recolour it. */
 html, body.dash-page { background: var(--pale); color: var(--black); }
 body.dash-page { font-family: var(--body); overscroll-behavior: auto; }
+/* WebKit stops wheel scrolling when html (none, from styles.css) and body (auto) disagree */
+html:has(body.dash-page) { overscroll-behavior: auto; }
 .dash-page a { color: inherit; }
 
 /* ------------------------------------------------------------ top bar (story / dashboard switch) */
