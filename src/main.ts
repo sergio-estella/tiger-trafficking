@@ -57,3 +57,5 @@ window.addEventListener('load', () => {
 
 // ?debug exposes the step model to automated checks
 if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __busy: isBusy, __stops: () => getStops().map((s) => s.y) });
+// ?perf shows a frame meter with a report to copy (src/perf.ts); loaded only then
+if (new URLSearchParams(location.search).has('perf')) import('./perf').then((m) => m.mountPerf());
